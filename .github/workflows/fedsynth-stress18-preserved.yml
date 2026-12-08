@@ -1,0 +1,382 @@
+name: FedSynthCT frozen Stress18 preserved ten-arm analysis - technically gated
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_run_id:
+        description: Completed frozen primary run, subject to the reviewed binding mode
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      baseline_run_id:
+        description: Run containing the successfully completed exact 162-case aggregate
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+# Distinct from the caller's full162 group; a reusable call must not block itself.
+concurrency:
+  group: fedsynth-stress18-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref_name == 'fedsynth-methods-audit-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.resolve.outputs.matrix }}
+      primary_run_id: ${{ steps.resolve.outputs.primary_run_id }}
+      binding_sha256: ${{ steps.bind.outputs.binding_sha256 }}
+    env:
+      BASELINE_RUN_ID: ${{ inputs.baseline_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require both reviewed technical gates and the exact fixed cohort
+        id: resolve
+        run: |
+          python3 fedsynth_audit/stress18/binding.py --repo . \
+            --baseline-run-id "$BASELINE_RUN_ID" --resolve-only
+      - name: Read the actual completed primary aggregation
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.resolve.outputs.primary_run_id }}
+          name: fedsynth162-exact-cohort-aggregate
+          path: inputs/primary_aggregate
+      - name: Bind observed hashes only after the actual full aggregate exists
+        id: bind
+        run: |
+          python3 fedsynth_audit/stress18/binding.py --repo . \
+            --baseline-run-id "$BASELINE_RUN_ID" \
+            --primary-aggregate inputs/primary_aggregate --out binding/upstream_binding.json
+      - name: Preserve immutable upstream execution binding
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-upstream-binding
+          path: binding/upstream_binding.json
+          retention-days: 30
+          if-no-files-found: error
+
+  cases:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PYTHONUNBUFFERED: '1'
+      ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      CASE_ID: ${{ matrix.case_id }}
+      BINDING_SHA256: ${{ needs.plan.outputs.binding_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the unchanged technical source release on this worker
+        run: python3 fedsynth_audit/stress18/verify_release.py --repo .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned runtime and retain actual versions
+        run: |
+          mkdir -p diagnostics
+          python -m pip install -r fedsynth_audit/stress18/requirements-stress18.txt
+          python -m pip freeze > diagnostics/python_packages.txt
+          python --version > diagnostics/python_version.txt
+          node --version > diagnostics/node_version.txt
+      - name: Read the exact current execution binding
+        uses: actions/download-artifact@v4
+        with:
+          name: fedsynthstress18-upstream-binding
+          path: inputs/binding
+      - name: Read the bound complete primary index
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.plan.outputs.primary_run_id }}
+          name: fedsynth162-exact-cohort-aggregate
+          path: inputs/primary_aggregate
+      - name: Verify actual upstream bytes before any acquisition or inference
+        run: |
+          python fedsynth_audit/stress18/binding.py --repo . \
+            --verify-existing inputs/binding/upstream_binding.json --expected-sha256 "$BINDING_SHA256" \
+            --primary-aggregate inputs/primary_aggregate
+      - name: Reuse the restored released checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48037436019
+          name: fedsynth-li-released-checkpoint-20261208
+          path: model
+      - name: Verify exact unchanged checkpoint
+        run: |
+          python - <<'PYCODE'
+          import hashlib
+          from pathlib import Path
+          path=Path('model/fedsynthct_lietal_t1w_brain.onnx')
+          expected='52837d959b844bf83664d7e1e575d1a5f8cfbbec29bf1d52f3e59cc688d99fda'
+          if hashlib.sha256(path.read_bytes()).hexdigest()!=expected:
+              raise SystemExit('Model hash mismatch')
+          print('Released checkpoint verified')
+          PYCODE
+      - name: Reuse unchanged complete primary baseline for the twelve overlapping cases
+        if: matrix.in_primary_162 == true
+        id: primary_baseline
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.plan.outputs.primary_run_id }}
+          name: fedsynth162-modelspace-${{ matrix.case_id }}
+          path: inputs/baseline
+      - name: Install pinned ZIP range reader only for an additional sensitivity case
+        if: matrix.in_primary_162 == false
+        run: |
+          npm install --no-save @gyng/remote-zip@1.0.1
+          npm list @gyng/remote-zip > diagnostics/range_reader_version.txt
+      - name: Acquire the explicitly fixed additional case with member CRC
+        if: matrix.in_primary_162 == false
+        id: extract
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node fedsynth_audit/stress18/extract_explicit_cases.mjs --out originals \
+            --stress-manifest fedsynth_audit/protocol/stress_18_frozen.csv \
+            --primary-manifest fedsynth_audit/protocol/primary_162_frozen.csv \
+            --case-ids "$CASE_ID" 2>&1 | tee diagnostics/extraction.log
+      - name: Preserve complete or incomplete acquisition and exact sensitivity role
+        if: always() && matrix.in_primary_162 == false
+        id: verify_originals
+        continue-on-error: true
+        env:
+          EXTRACTION_OUTCOME: ${{ steps.extract.outcome }}
+        run: |
+          python fedsynth_audit/stress18/verify_originals.py --root originals --case-id "$CASE_ID" \
+            --stress-manifest fedsynth_audit/protocol/stress_18_frozen.csv \
+            --primary-manifest fedsynth_audit/protocol/primary_162_frozen.csv \
+            --extraction-outcome "$EXTRACTION_OUTCOME"
+      - name: Generate the additional baseline through the same reviewed compact path
+        if: matrix.in_primary_162 == false && steps.verify_originals.outputs.restoration_status == 'complete'
+        id: additional_baseline
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python fedsynth_audit/full162/run_compact_case.py --data originals --case-id "$CASE_ID" \
+            --model model/fedsynthct_lietal_t1w_brain.onnx --threads 2 --out inputs/baseline \
+            2>&1 | tee diagnostics/additional_baseline.log
+      - name: Run all ten fixed arms with unchanged ROI and genuine float32 retention
+        if: steps.primary_baseline.outcome == 'success' || steps.additional_baseline.outcome == 'success'
+        id: compute
+        continue-on-error: true
+        env:
+          PRIMARY_OVERLAP: ${{ matrix.in_primary_162 }}
+        run: |
+          set -o pipefail
+          original_args=()
+          if [ "$PRIMARY_OVERLAP" = 'false' ]; then original_args=(--originals originals); fi
+          python fedsynth_audit/stress18/run_case.py --repo . --case-id "$CASE_ID" \
+            --primary-aggregate inputs/primary_aggregate --baseline inputs/baseline \
+            --binding inputs/binding/upstream_binding.json --binding-sha256 "$BINDING_SHA256" \
+            --model model/fedsynthct_lietal_t1w_brain.onnx --threads 2 --out result \
+            "${original_args[@]}" 2>&1 | tee diagnostics/stress.log
+      - name: Verify retained payloads and keep every failure receipt
+        id: preserve
+        if: always()
+        continue-on-error: true
+        env:
+          COMPUTE_OUTCOME: ${{ steps.compute.outcome }}
+        run: |
+          python fedsynth_audit/stress18/preserve_case_job.py --repo . --case-id "$CASE_ID" \
+            --result result --baseline inputs/baseline --originals originals --diagnostics diagnostics \
+            --compute-outcome "$COMPUTE_OUTCOME"
+      - name: Preserve the exact accepted baseline again with this stress attempt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-baseline-${{ matrix.case_id }}
+          path: inputs/baseline
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve all acquired additional original bytes and receipts
+        if: always() && matrix.in_primary_162 == false
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-originals-${{ matrix.case_id }}
+          path: originals
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve baseline arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-baseline
+          path: result/arms/baseline
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve background-zero arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-background_zero
+          path: result/arms/background_zero
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve noise 0.03 arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-noise_0.03
+          path: result/arms/noise_0.03
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve noise 0.06 arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-noise_0.06
+          path: result/arms/noise_0.06
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve blur filter-only arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-blur_filter_only
+          path: result/arms/blur_filter_only
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve blur then-zero arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-blur_filter_then_zero
+          path: result/arms/blur_filter_then_zero
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve blur restored-background arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-blur_filter_restore_background
+          path: result/arms/blur_filter_restore_background
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve down-up filter-only arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-downup_filter_only
+          path: result/arms/downup_filter_only
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve down-up then-zero arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-downup_filter_then_zero
+          path: result/arms/downup_filter_then_zero
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve down-up restored-background arm
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-arm-${{ matrix.case_id }}-downup_filter_restore_background
+          path: result/arms/downup_filter_restore_background
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve small complete or incomplete case summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-summary-${{ matrix.case_id }}
+          path: result/summary
+          retention-days: 30
+          if-no-files-found: error
+      - name: Require completed computation and all payloads before job success
+        if: always()
+        env:
+          COMPUTE_OUTCOME: ${{ steps.compute.outcome }}
+          PRESERVATION_OUTCOME: ${{ steps.preserve.outcome }}
+        run: |
+          test "$COMPUTE_OUTCOME" = success
+          test "$PRESERVATION_OUTCOME" = success
+
+  aggregate:
+    needs: [plan, cases]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      BINDING_SHA256: ${{ needs.plan.outputs.binding_sha256 }}
+      CASE_JOBS_OUTCOME: ${{ needs.cases.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned small-table verification runtime
+        run: python -m pip install -r fedsynth_audit/stress18/requirements-aggregate.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: fedsynthstress18-upstream-binding
+          path: inputs/binding
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.plan.outputs.primary_run_id }}
+          name: fedsynth162-exact-cohort-aggregate
+          path: inputs/primary_aggregate
+      - name: Download only the eighteen small case summaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fedsynthstress18-summary-*
+          path: inputs/summaries
+      - name: Stop scientific release if any compute or preservation job failed
+        run: |
+          python - <<'PYCODE'
+          import json,os
+          from pathlib import Path
+          if os.environ['CASE_JOBS_OUTCOME']!='success':
+              Path('aggregate').mkdir(exist_ok=True)
+              Path('aggregate/aggregation_status.json').write_text(json.dumps({
+                  'status':'incomplete','expected_cases':18,'expected_condition_rows':180,
+                  'expected_contrast_rows':342,'case_jobs_outcome':os.environ['CASE_JOBS_OUTCOME'],
+                  'error':'At least one fixed case computation or artifact preservation job failed; retained outputs are not a complete study release.'},indent=2)+'\n')
+              raise SystemExit('Fixed18 execution or preservation incomplete')
+          PYCODE
+      - name: Require all 180 arms and 342 contrasts with unchanged identities
+        run: |
+          python fedsynth_audit/stress18/aggregate_stress.py --repo . --summaries inputs/summaries \
+            --primary-aggregate inputs/primary_aggregate \
+            --binding inputs/binding/upstream_binding.json --binding-sha256 "$BINDING_SHA256" --out aggregate
+      - name: Preserve complete or incomplete aggregate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynthstress18-exact-cohort-aggregate
+          path: aggregate
+          retention-days: 30
+          if-no-files-found: error

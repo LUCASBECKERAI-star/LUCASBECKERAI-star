@@ -1,0 +1,377 @@
+{
+  "status": "COMPLETE_DESCRIPTIVE_TECHNICAL_COMPARISON_WITHOUT_PASS_TOLERANCE",
+  "scope": "ONLY original supplied SynthRAD-mask branch; no clinical diagnostic or native-space geometry equivalence",
+  "case_count": 5,
+  "genuine_slicer_runs": 6,
+  "rows": [
+    {
+      "case_id": "1BA001",
+      "stage": "median_fusion",
+      "mean_absolute_difference_hu": 0.003645534730582593,
+      "p99_absolute_difference_hu": 0.03033447265625,
+      "maximum_absolute_difference_hu": 0.170074462890625,
+      "evaluation_voxels": 4854449
+    },
+    {
+      "case_id": "1BA001",
+      "stage": "plane0",
+      "mean_absolute_difference_hu": 0.0037415739200885503,
+      "p99_absolute_difference_hu": 0.02999069213867145,
+      "maximum_absolute_difference_hu": 0.215789794921875,
+      "evaluation_voxels": 4854449
+    },
+    {
+      "case_id": "1BA001",
+      "stage": "plane1",
+      "mean_absolute_difference_hu": 0.003790715414845753,
+      "p99_absolute_difference_hu": 0.032102661132810795,
+      "maximum_absolute_difference_hu": 0.2366943359375,
+      "evaluation_voxels": 4854449
+    },
+    {
+      "case_id": "1BA001",
+      "stage": "plane2",
+      "mean_absolute_difference_hu": 0.003636166468190694,
+      "p99_absolute_difference_hu": 0.03082275390625,
+      "maximum_absolute_difference_hu": 0.153778076171875,
+      "evaluation_voxels": 4854449
+    },
+    {
+      "case_id": "1BB002",
+      "stage": "median_fusion",
+      "mean_absolute_difference_hu": 0.0006764159202994297,
+      "p99_absolute_difference_hu": 0.006072998046875,
+      "maximum_absolute_difference_hu": 0.046142578125,
+      "evaluation_voxels": 3969712
+    },
+    {
+      "case_id": "1BB002",
+      "stage": "plane0",
+      "mean_absolute_difference_hu": 0.0007006358135278594,
+      "p99_absolute_difference_hu": 0.00623321533203125,
+      "maximum_absolute_difference_hu": 0.0269317626953125,
+      "evaluation_voxels": 3969712
+    },
+    {
+      "case_id": "1BB002",
+      "stage": "plane1",
+      "mean_absolute_difference_hu": 0.0006949928177258976,
+      "p99_absolute_difference_hu": 0.0063018798828125,
+      "maximum_absolute_difference_hu": 0.052032470703125,
+      "evaluation_voxels": 3969712
+    },
+    {
+      "case_id": "1BB002",
+      "stage": "plane2",
+      "mean_absolute_difference_hu": 0.0007095733591594108,
+      "p99_absolute_difference_hu": 0.00634765625,
+      "maximum_absolute_difference_hu": 0.03216552734375,
+      "evaluation_voxels": 3969712
+    },
+    {
+      "case_id": "1BC001",
+      "stage": "median_fusion",
+      "mean_absolute_difference_hu": 0.001371259799507903,
+      "p99_absolute_difference_hu": 0.01177978515625,
+      "maximum_absolute_difference_hu": 0.071136474609375,
+      "evaluation_voxels": 4432120
+    },
+    {
+      "case_id": "1BC001",
+      "stage": "plane0",
+      "mean_absolute_difference_hu": 0.0013466527680664822,
+      "p99_absolute_difference_hu": 0.0123291015625,
+      "maximum_absolute_difference_hu": 0.079315185546875,
+      "evaluation_voxels": 4432120
+    },
+    {
+      "case_id": "1BC001",
+      "stage": "plane1",
+      "mean_absolute_difference_hu": 0.0014823573943184057,
+      "p99_absolute_difference_hu": 0.011932373046875,
+      "maximum_absolute_difference_hu": 0.068572998046875,
+      "evaluation_voxels": 4432120
+    },
+    {
+      "case_id": "1BC001",
+      "stage": "plane2",
+      "mean_absolute_difference_hu": 0.0015128065346348193,
+      "p99_absolute_difference_hu": 0.013427734375,
+      "maximum_absolute_difference_hu": 0.09130096435546875,
+      "evaluation_voxels": 4432120
+    },
+    {
+      "case_id": "1BB152",
+      "stage": "median_fusion",
+      "mean_absolute_difference_hu": 0.0009448443533602266,
+      "p99_absolute_difference_hu": 0.0083770751953125,
+      "maximum_absolute_difference_hu": 0.0706787109375,
+      "evaluation_voxels": 4973442
+    },
+    {
+      "case_id": "1BB152",
+      "stage": "plane0",
+      "mean_absolute_difference_hu": 0.0010093882149088012,
+      "p99_absolute_difference_hu": 0.009429931640625,
+      "maximum_absolute_difference_hu": 0.083648681640625,
+      "evaluation_voxels": 4973442
+    },
+    {
+      "case_id": "1BB152",
+      "stage": "plane1",
+      "mean_absolute_difference_hu": 0.0009533996567767914,
+      "p99_absolute_difference_hu": 0.00860595703125,
+      "maximum_absolute_difference_hu": 0.06512451171875,
+      "evaluation_voxels": 4973442
+    },
+    {
+      "case_id": "1BB152",
+      "stage": "plane2",
+      "mean_absolute_difference_hu": 0.0010212809249929699,
+      "p99_absolute_difference_hu": 0.009033203125,
+      "maximum_absolute_difference_hu": 0.071533203125,
+      "evaluation_voxels": 4973442
+    },
+    {
+      "case_id": "1BC022",
+      "stage": "median_fusion",
+      "mean_absolute_difference_hu": 0.0031958826093315598,
+      "p99_absolute_difference_hu": 0.026641845703125,
+      "maximum_absolute_difference_hu": 0.224273681640625,
+      "evaluation_voxels": 5856555
+    },
+    {
+      "case_id": "1BC022",
+      "stage": "plane0",
+      "mean_absolute_difference_hu": 0.0031987061080591137,
+      "p99_absolute_difference_hu": 0.0264892578125,
+      "maximum_absolute_difference_hu": 0.225738525390625,
+      "evaluation_voxels": 5856555
+    },
+    {
+      "case_id": "1BC022",
+      "stage": "plane1",
+      "mean_absolute_difference_hu": 0.0033542976021308985,
+      "p99_absolute_difference_hu": 0.027984619140625,
+      "maximum_absolute_difference_hu": 0.21965599060058594,
+      "evaluation_voxels": 5856555
+    },
+    {
+      "case_id": "1BC022",
+      "stage": "plane2",
+      "mean_absolute_difference_hu": 0.003135963354262964,
+      "p99_absolute_difference_hu": 0.025326137542724503,
+      "maximum_absolute_difference_hu": 0.186920166015625,
+      "evaluation_voxels": 5856555
+    }
+  ],
+  "mask_and_activation": [
+    {
+      "case_id": "1BA001",
+      "mask_stages_exact": {
+        "mask_native": true,
+        "mask_crop": true,
+        "mask_resize": true,
+        "mask_pad": true
+      },
+      "slice_activation_slicer": [
+        204,
+        226,
+        212
+      ],
+      "slice_activation_headless": [
+        204,
+        226,
+        212
+      ],
+      "same_exact_zero_support": true,
+      "same_exact_one_slice_activation": true,
+      "first_nonidentical_stage": "mri_n4"
+    },
+    {
+      "case_id": "1BB002",
+      "mask_stages_exact": {
+        "mask_native": true,
+        "mask_crop": true,
+        "mask_resize": true,
+        "mask_pad": true
+      },
+      "slice_activation_slicer": [
+        172,
+        220,
+        183
+      ],
+      "slice_activation_headless": [
+        172,
+        220,
+        183
+      ],
+      "same_exact_zero_support": true,
+      "same_exact_one_slice_activation": true,
+      "first_nonidentical_stage": "mri_n4"
+    },
+    {
+      "case_id": "1BC001",
+      "mask_stages_exact": {
+        "mask_native": true,
+        "mask_crop": true,
+        "mask_resize": true,
+        "mask_pad": true
+      },
+      "slice_activation_slicer": [
+        186,
+        219,
+        204
+      ],
+      "slice_activation_headless": [
+        186,
+        219,
+        204
+      ],
+      "same_exact_zero_support": true,
+      "same_exact_one_slice_activation": true,
+      "first_nonidentical_stage": "mri_n4"
+    },
+    {
+      "case_id": "1BB152",
+      "mask_stages_exact": {
+        "mask_native": true,
+        "mask_crop": true,
+        "mask_resize": true,
+        "mask_pad": true
+      },
+      "slice_activation_slicer": [
+        256,
+        206,
+        197
+      ],
+      "slice_activation_headless": [
+        256,
+        206,
+        197
+      ],
+      "same_exact_zero_support": true,
+      "same_exact_one_slice_activation": true,
+      "first_nonidentical_stage": "mri_n4"
+    },
+    {
+      "case_id": "1BC022",
+      "mask_stages_exact": {
+        "mask_native": true,
+        "mask_crop": true,
+        "mask_resize": true,
+        "mask_pad": true
+      },
+      "slice_activation_slicer": [
+        219,
+        256,
+        247
+      ],
+      "slice_activation_headless": [
+        219,
+        256,
+        247
+      ],
+      "same_exact_zero_support": true,
+      "same_exact_one_slice_activation": true,
+      "first_nonidentical_stage": "mri_n4"
+    }
+  ],
+  "source_reports": [
+    {
+      "case_id": "1BA001",
+      "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48045647681/A1_slicer_vs_headless_descriptive.json",
+      "sha256": "ae519c28e27ada5506fff07e5627149cac07d8bedd1238fce97dfb3e3009ed6d",
+      "archive_inputs": [
+        {
+          "kind": "zip_stream",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48045647681/slicer_A1_complete.zip",
+          "sha256": "42fd308fd1b62e9f2fbcc236d746c13226994cc6c9dad0fc275ea7f8b802519c",
+          "only_manifest_extracted": true
+        },
+        {
+          "kind": "existing_directory",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/headless_pilot/1BA001"
+        }
+      ]
+    },
+    {
+      "case_id": "1BB002",
+      "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/B1_slicer_vs_headless_descriptive.json",
+      "sha256": "e81d6a40114c5b8faeb9b3f63571fcb188b358f189fd0e594ef0d5ecd25ef465",
+      "archive_inputs": [
+        {
+          "kind": "zip_stream",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/slicer_B1_complete.zip",
+          "sha256": "6e33038c483115894a71632208c1daa37027bdf5ad939d2e894b080513d02fdb",
+          "only_manifest_extracted": true
+        },
+        {
+          "kind": "existing_directory",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/headless_pilot/1BB002"
+        }
+      ]
+    },
+    {
+      "case_id": "1BC001",
+      "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/C1_slicer_vs_headless_descriptive.json",
+      "sha256": "14fb8f4492640ed0541fe99b9a5a631d1db8bea800fd8dd43390fd606ccf5a09",
+      "archive_inputs": [
+        {
+          "kind": "zip_stream",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/slicer_C1_complete.zip",
+          "sha256": "cb4d2774e6cdffc4dc3aa0ed93c79c832aff703137b6b2a337066c02610a49ee",
+          "only_manifest_extracted": true
+        },
+        {
+          "kind": "existing_directory",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/headless_pilot/1BC001"
+        }
+      ]
+    },
+    {
+      "case_id": "1BB152",
+      "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/B152_slicer_vs_headless_descriptive.json",
+      "sha256": "d7a800cfc0073a0024339b3172e2a9eed8d7593e20a209b72e63925490242850",
+      "archive_inputs": [
+        {
+          "kind": "zip_stream",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/slicer_B152_complete.zip",
+          "sha256": "ed42f3ae09fd80d0443005e6cd5b3710302ed933e85ec3e50fc11dc1275df4f4",
+          "only_manifest_extracted": true
+        },
+        {
+          "kind": "existing_directory",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/headless_resize_controls/1BB152"
+        }
+      ]
+    },
+    {
+      "case_id": "1BC022",
+      "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/C022_slicer_vs_headless_descriptive.json",
+      "sha256": "20e135cb539a0d1535938ed386ac54f93953f6fc029df4ee7f5449d2daea1f51",
+      "archive_inputs": [
+        {
+          "kind": "zip_stream",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/slicer_C022_complete.zip",
+          "sha256": "b595fd878e35ebff1ec16b51a16821720fdcf5d9f5e5097db61a96018a16ff0a",
+          "only_manifest_extracted": true
+        },
+        {
+          "kind": "existing_directory",
+          "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/headless_resize_controls/1BC022"
+        }
+      ]
+    }
+  ],
+  "A1_A2_repeatability": {
+    "path": "/workspace/scratch/732472b592e8/strengthening_20261208/results/slicer_reference/run_48047622481/A1_A2_repeatability_descriptive.json",
+    "sha256": "ab72976e5b06918ceaf2001715f4a698bde57f425ac92758177344a5f23444ba",
+    "all15_required_stages_exactly_equal": true,
+    "all_voxel_maximum_absolute_difference": 0.0,
+    "same_trace_manifest_sha256": true,
+    "trace_manifest_sha256": "4ccef5c66916bc4cafdebeda0a82b67d1d791351cb02a8c882ab40f4df840873"
+  },
+  "acceptance_tolerances": null,
+  "decision": "No after-the-fact tolerance or parity PASS assigned; scientific replay decision is separate."
+}

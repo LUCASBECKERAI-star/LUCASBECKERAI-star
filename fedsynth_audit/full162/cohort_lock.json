@@ -1,0 +1,338 @@
+{
+  "manifest_repo_path": "fedsynth_audit/protocol/primary_162_frozen.csv",
+  "manifest_sha256": "f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437",
+  "n_cases": 162,
+  "centers": {
+    "A": 54,
+    "B": 54,
+    "C": 54
+  },
+  "cases_per_job": 6,
+  "max_parallel_jobs": 2,
+  "chunks": [
+    {
+      "batch": "A00",
+      "center": "A",
+      "case_ids": [
+        "1BA001",
+        "1BA005",
+        "1BA012",
+        "1BA014",
+        "1BA022",
+        "1BA032"
+      ]
+    },
+    {
+      "batch": "A01",
+      "center": "A",
+      "case_ids": [
+        "1BA085",
+        "1BA091",
+        "1BA097",
+        "1BA100",
+        "1BA103",
+        "1BA105"
+      ]
+    },
+    {
+      "batch": "A02",
+      "center": "A",
+      "case_ids": [
+        "1BA111",
+        "1BA116",
+        "1BA125",
+        "1BA131",
+        "1BA141",
+        "1BA143"
+      ]
+    },
+    {
+      "batch": "A03",
+      "center": "A",
+      "case_ids": [
+        "1BA151",
+        "1BA158",
+        "1BA159",
+        "1BA164",
+        "1BA172",
+        "1BA175"
+      ]
+    },
+    {
+      "batch": "A04",
+      "center": "A",
+      "case_ids": [
+        "1BA184",
+        "1BA185",
+        "1BA189",
+        "1BA201",
+        "1BA206",
+        "1BA220"
+      ]
+    },
+    {
+      "batch": "A05",
+      "center": "A",
+      "case_ids": [
+        "1BA222",
+        "1BA227",
+        "1BA234",
+        "1BA239",
+        "1BA247",
+        "1BA253"
+      ]
+    },
+    {
+      "batch": "A06",
+      "center": "A",
+      "case_ids": [
+        "1BA256",
+        "1BA260",
+        "1BA266",
+        "1BA278",
+        "1BA288",
+        "1BA292"
+      ]
+    },
+    {
+      "batch": "A07",
+      "center": "A",
+      "case_ids": [
+        "1BA294",
+        "1BA300",
+        "1BA305",
+        "1BA307",
+        "1BA325",
+        "1BA328"
+      ]
+    },
+    {
+      "batch": "A08",
+      "center": "A",
+      "case_ids": [
+        "1BA336",
+        "1BA345",
+        "1BA358",
+        "1BA359",
+        "1BA368",
+        "1BA379"
+      ]
+    },
+    {
+      "batch": "B00",
+      "center": "B",
+      "case_ids": [
+        "1BB002",
+        "1BB003",
+        "1BB005",
+        "1BB006",
+        "1BB007",
+        "1BB008"
+      ]
+    },
+    {
+      "batch": "B01",
+      "center": "B",
+      "case_ids": [
+        "1BB011",
+        "1BB016",
+        "1BB017",
+        "1BB026",
+        "1BB028",
+        "1BB030"
+      ]
+    },
+    {
+      "batch": "B02",
+      "center": "B",
+      "case_ids": [
+        "1BB031",
+        "1BB033",
+        "1BB034",
+        "1BB039",
+        "1BB041",
+        "1BB043"
+      ]
+    },
+    {
+      "batch": "B03",
+      "center": "B",
+      "case_ids": [
+        "1BB044",
+        "1BB048",
+        "1BB049",
+        "1BB050",
+        "1BB051",
+        "1BB052"
+      ]
+    },
+    {
+      "batch": "B04",
+      "center": "B",
+      "case_ids": [
+        "1BB059",
+        "1BB062",
+        "1BB066",
+        "1BB071",
+        "1BB072",
+        "1BB073"
+      ]
+    },
+    {
+      "batch": "B05",
+      "center": "B",
+      "case_ids": [
+        "1BB090",
+        "1BB091",
+        "1BB095",
+        "1BB096",
+        "1BB098",
+        "1BB099"
+      ]
+    },
+    {
+      "batch": "B06",
+      "center": "B",
+      "case_ids": [
+        "1BB100",
+        "1BB102",
+        "1BB109",
+        "1BB111",
+        "1BB145",
+        "1BB151"
+      ]
+    },
+    {
+      "batch": "B07",
+      "center": "B",
+      "case_ids": [
+        "1BB152",
+        "1BB171",
+        "1BB173",
+        "1BB175",
+        "1BB177",
+        "1BB179"
+      ]
+    },
+    {
+      "batch": "B08",
+      "center": "B",
+      "case_ids": [
+        "1BB182",
+        "1BB184",
+        "1BB189",
+        "1BB198",
+        "1BB200",
+        "1BB205"
+      ]
+    },
+    {
+      "batch": "C00",
+      "center": "C",
+      "case_ids": [
+        "1BC010",
+        "1BC014",
+        "1BC017",
+        "1BC019",
+        "1BC020",
+        "1BC021"
+      ]
+    },
+    {
+      "batch": "C01",
+      "center": "C",
+      "case_ids": [
+        "1BC022",
+        "1BC023",
+        "1BC025",
+        "1BC027",
+        "1BC028",
+        "1BC031"
+      ]
+    },
+    {
+      "batch": "C02",
+      "center": "C",
+      "case_ids": [
+        "1BC034",
+        "1BC035",
+        "1BC036",
+        "1BC037",
+        "1BC038",
+        "1BC039"
+      ]
+    },
+    {
+      "batch": "C03",
+      "center": "C",
+      "case_ids": [
+        "1BC041",
+        "1BC046",
+        "1BC047",
+        "1BC048",
+        "1BC049",
+        "1BC050"
+      ]
+    },
+    {
+      "batch": "C04",
+      "center": "C",
+      "case_ids": [
+        "1BC051",
+        "1BC052",
+        "1BC053",
+        "1BC054",
+        "1BC056",
+        "1BC058"
+      ]
+    },
+    {
+      "batch": "C05",
+      "center": "C",
+      "case_ids": [
+        "1BC062",
+        "1BC063",
+        "1BC064",
+        "1BC065",
+        "1BC066",
+        "1BC067"
+      ]
+    },
+    {
+      "batch": "C06",
+      "center": "C",
+      "case_ids": [
+        "1BC068",
+        "1BC070",
+        "1BC073",
+        "1BC074",
+        "1BC075",
+        "1BC076"
+      ]
+    },
+    {
+      "batch": "C07",
+      "center": "C",
+      "case_ids": [
+        "1BC077",
+        "1BC080",
+        "1BC081",
+        "1BC082",
+        "1BC083",
+        "1BC084"
+      ]
+    },
+    {
+      "batch": "C08",
+      "center": "C",
+      "case_ids": [
+        "1BC085",
+        "1BC086",
+        "1BC087",
+        "1BC088",
+        "1BC090",
+        "1BC094"
+      ]
+    }
+  ]
+}

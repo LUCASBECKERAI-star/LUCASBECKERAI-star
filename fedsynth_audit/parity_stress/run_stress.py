@@ -55,6 +55,8 @@ def paired_contrasts(rows):
     result = []
     for case_id, arms in grouped.items():
         comparisons = [("background_only", [(1, "background_zero"), (-1, "baseline")])]
+        comparisons.extend((f"noise_{sigma}_vs_baseline", [(1, f"noise_{sigma}"), (-1, "baseline")])
+                           for sigma in ("0.03", "0.06"))
         for label in ("blur", "downup"):
             comparisons.extend([
                 (f"{label}_filter_total", [(1, f"{label}_filter_only"), (-1, "baseline")]),

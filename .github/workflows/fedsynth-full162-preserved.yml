@@ -1,0 +1,387 @@
+name: FedSynthCT frozen 162 preserved technical replay - technically gated
+
+on:
+  push:
+    branches: [fedsynth-methods-audit-20261208]
+    paths:
+      - '.github/workflows/fedsynth-full162-preserved.yml'
+      - 'fedsynth_audit/protocol/full162_release_gate.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: fedsynth-frozen162-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref_name == 'fedsynth-methods-audit-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require reviewed technical release and all exact sources
+        run: python3 fedsynth_audit/full162/verify_release.py --repo .
+      - name: Resolve only the locked 27 groups of six
+        id: matrix
+        run: |
+          python3 - <<'PYCODE'
+          import json,os,sys
+          sys.path.insert(0,'fedsynth_audit/full162')
+          from cohort import load_frozen
+          rows,lock=load_frozen('fedsynth_audit/protocol/primary_162_frozen.csv')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+json.dumps({'include':lock['chunks']},separators=(',',':'))+'\n')
+          print('Exactly',len(rows),'frozen cases in',len(lock['chunks']),'groups')
+          PYCODE
+
+  replay:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PYTHONUNBUFFERED: '1'
+      ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      BATCH: ${{ matrix.batch }}
+      CASE_IDS: ${{ join(matrix.case_ids, ',') }}
+      CASE_IDS_SPACES: ${{ join(matrix.case_ids, ' ') }}
+    steps:
+      - name: Check out identical released research sources
+        uses: actions/checkout@v4
+      - name: Verify release again on this worker
+        run: python3 fedsynth_audit/full162/verify_release.py --repo .
+      - name: Configure Python matching historical major and minor version
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned research packages and record actual runtime
+        run: |
+          python -m pip install -r fedsynth_audit/full162/requirements-full162.txt
+          npm install --no-save @gyng/remote-zip@1.0.1
+          mkdir -p diagnostics
+          python -m pip freeze > diagnostics/python_packages.txt
+          python --version > diagnostics/python_version.txt
+          node --version > diagnostics/node_version.txt
+          npm list @gyng/remote-zip > diagnostics/range_reader_version.txt
+      - name: Reuse the restored released checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48037436019
+          name: fedsynth-li-released-checkpoint-20261208
+          path: model
+      - name: Verify exact unchanged checkpoint
+        run: |
+          python - <<'PYCODE'
+          import hashlib
+          from pathlib import Path
+          p=Path('model/fedsynthct_lietal_t1w_brain.onnx')
+          if hashlib.sha256(p.read_bytes()).hexdigest()!='52837d959b844bf83664d7e1e575d1a5f8cfbbec29bf1d52f3e59cc688d99fda':
+              raise SystemExit('Model hash mismatch')
+          print('Released checkpoint verified')
+          PYCODE
+      - name: Fetch exact six original public cases with ZIP member CRC
+        id: extract
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node fedsynth_audit/full162/extract_explicit_cases.mjs \
+            --out originals \
+            --manifest fedsynth_audit/protocol/primary_162_frozen.csv \
+            --manifest-sha256 f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437 \
+            --case-ids "$CASE_IDS" 2>&1 | tee diagnostics/extraction.log
+      - name: Verify originals and preserve complete or incomplete acquisition receipt
+        if: always()
+        id: verify_originals
+        continue-on-error: true
+        env:
+          EXTRACTION_OUTCOME: ${{ steps.extract.outcome }}
+        run: |
+          read -r -a case_args <<< "$CASE_IDS_SPACES"
+          python fedsynth_audit/full162/verify_restoration.py \
+            --root originals --case-ids "${case_args[@]}" --extraction-outcome "$EXTRACTION_OUTCOME"
+      - name: Infer sequentially and retain all originals planes and evaluation targets
+        if: steps.verify_originals.outputs.restoration_status == 'complete'
+        id: compute
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python fedsynth_audit/full162/run_chunk.py --data originals \
+            --model model/fedsynthct_lietal_t1w_brain.onnx \
+            --cohort fedsynth_audit/protocol/primary_162_frozen.csv \
+            --batch "$BATCH" --threads 2 --out result 2>&1 | tee diagnostics/chunk.log
+      - name: Prepare small lossless original artifacts even on partial failure
+        id: stage_originals
+        if: always()
+        continue-on-error: true
+        run: |
+          python fedsynth_audit/full162/stage_original_artifacts.py \
+            --data originals --out original_artifacts \
+            --cohort fedsynth_audit/protocol/primary_162_frozen.csv --batch "$BATCH"
+      - name: Preserve original case component 1
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-originals-${{ matrix.case_ids[0] }}
+          path: original_artifacts/${{ matrix.case_ids[0] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve float32 model-space case component 1
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-modelspace-${{ matrix.case_ids[0] }}
+          path: result/cases/${{ matrix.case_ids[0] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve original case component 2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-originals-${{ matrix.case_ids[1] }}
+          path: original_artifacts/${{ matrix.case_ids[1] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve float32 model-space case component 2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-modelspace-${{ matrix.case_ids[1] }}
+          path: result/cases/${{ matrix.case_ids[1] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve original case component 3
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-originals-${{ matrix.case_ids[2] }}
+          path: original_artifacts/${{ matrix.case_ids[2] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve float32 model-space case component 3
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-modelspace-${{ matrix.case_ids[2] }}
+          path: result/cases/${{ matrix.case_ids[2] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve original case component 4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-originals-${{ matrix.case_ids[3] }}
+          path: original_artifacts/${{ matrix.case_ids[3] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve float32 model-space case component 4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-modelspace-${{ matrix.case_ids[3] }}
+          path: result/cases/${{ matrix.case_ids[3] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve original case component 5
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-originals-${{ matrix.case_ids[4] }}
+          path: original_artifacts/${{ matrix.case_ids[4] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve float32 model-space case component 5
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-modelspace-${{ matrix.case_ids[4] }}
+          path: result/cases/${{ matrix.case_ids[4] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve original case component 6
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-originals-${{ matrix.case_ids[5] }}
+          path: original_artifacts/${{ matrix.case_ids[5] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve float32 model-space case component 6
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-modelspace-${{ matrix.case_ids[5] }}
+          path: result/cases/${{ matrix.case_ids[5] }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve small analysis and provenance tables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-summary-${{ matrix.batch }}
+          path: result/summaries
+          compression-level: 6
+          retention-days: 30
+          if-no-files-found: error
+      - name: Preserve environment and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-diagnostics-${{ matrix.batch }}
+          path: diagnostics
+          retention-days: 30
+          if-no-files-found: error
+      - name: Require this exact six-case job to have completed
+        if: always() && (steps.verify_originals.outputs.restoration_status != 'complete' || steps.compute.outcome != 'success' || steps.stage_originals.outcome != 'success')
+        run: exit 1
+
+  aggregate:
+    needs: [plan, replay]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download only small summary artifacts for exact-set aggregation
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fedsynth162-summary-*
+          path: batch_summaries
+      - name: Require all 27 groups and all 162 original frozen IDs
+        id: aggregate
+        continue-on-error: true
+        env:
+          REPLAY_JOB_RESULT: ${{ needs.replay.result }}
+        run: |
+          python3 - <<'PYCODE'
+          import os,json
+          from pathlib import Path
+          if os.environ.get('REPLAY_JOB_RESULT')!='success':
+              Path('aggregated').mkdir(exist_ok=True)
+              Path('aggregated/aggregation_status.json').write_text(json.dumps({'status':'incomplete_upstream_compute_or_preservation_failure','job_result':os.environ.get('REPLAY_JOB_RESULT'),'n_expected':162},indent=2)+'\n')
+              raise SystemExit('A compute or preservation job failed; no complete 162-case aggregate released')
+          PYCODE
+          mkdir -p batch_summaries
+          python3 fedsynth_audit/full162/aggregate_frozen.py \
+            --summaries batch_summaries \
+            --cohort fedsynth_audit/protocol/primary_162_frozen.csv --out aggregated
+      - name: Preserve complete or explicitly incomplete aggregate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-exact-cohort-aggregate
+          path: aggregated
+          retention-days: 30
+          if-no-files-found: error
+      - name: Reject incomplete frozen cohort
+        if: always() && steps.aggregate.outcome != 'success'
+        run: exit 1
+
+  fixed_regional_qa:
+    needs: aggregate
+    if: needs.aggregate.result == 'success'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the reviewed sources before fitting
+        run: python3 fedsynth_audit/full162/verify_release.py --repo .
+      - name: Retrieve this run's complete small aggregate
+        uses: actions/download-artifact@v4
+        with:
+          name: fedsynth162-exact-cohort-aggregate
+          path: aggregated
+      - name: Bind all fitting inputs to this exact complete 162-case run
+        run: |
+          python3 fedsynth_audit/regionalqa/verify_aggregate_for_fit.py \
+            --aggregate aggregated \
+            --primary-manifest fedsynth_audit/protocol/primary_162_frozen.csv \
+            --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" \
+            --out qa_diagnostics/verified_fit_inputs.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install fixed QA environment and retain its exact package list
+        run: |
+          python -m pip install -r fedsynth_audit/regionalqa/requirements-qa.txt
+          mkdir -p qa_diagnostics
+          python -m pip freeze > qa_diagnostics/python_packages.txt
+          python --version > qa_diagnostics/python_version.txt
+      - name: Run all predeclared center-held-out QA regressions and comparisons
+        id: fit
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python fedsynth_audit/regionalqa/train_regional_qa.py \
+            --features aggregated/regional_features_targets.csv \
+            --cases aggregated/verified_case_identity.csv \
+            --primary-manifest fedsynth_audit/protocol/primary_162_frozen.csv \
+            --out qa_results 2>&1 | tee qa_diagnostics/fit.log
+      - name: Hash all complete or failed QA outputs without selecting favorable results
+        if: always()
+        run: |
+          python3 - <<'PYCODE'
+          import hashlib,json,os
+          from pathlib import Path
+          target=Path('qa_diagnostics');target.mkdir(exist_ok=True)
+          paths=sorted(p for r in ('qa_results','qa_diagnostics') for p in Path(r).rglob('*') if p.is_file() and p.name!='SHA256SUMS.txt')
+          (target/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.as_posix()+'\n' for p in paths))
+          PYCODE
+      - name: Preserve all QA fits fold failures predictions and conditional intervals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth162-fixed-regional-qa
+          path: |
+            qa_results
+            qa_diagnostics
+          compression-level: 6
+          retention-days: 30
+          if-no-files-found: error
+      - name: Reject a failed or incomplete QA fit
+        if: always() && steps.fit.outcome != 'success'
+        run: exit 1
+
+  stress18:
+    needs: aggregate
+    if: needs.aggregate.result == 'success'
+    uses: ./.github/workflows/fedsynth-stress18-preserved.yml
+    with:
+      baseline_run_id: ${{ github.run_id }}
+    permissions:
+      contents: read
+      actions: read

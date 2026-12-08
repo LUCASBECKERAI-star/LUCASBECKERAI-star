@@ -1,0 +1,13 @@
+{
+  "status": "APPROVED_FOR_FROZEN_TECHNICAL_REPLAY",
+  "primary_manifest_sha256": "f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437",
+  "released_synthesis_model_sha256": "52837d959b844bf83664d7e1e575d1a5f8cfbbec29bf1d52f3e59cc688d99fda",
+  "parity_review_record": {
+    "path": "fedsynth_audit/review/Slicer_Technical_Replay_Decision_20261208.md",
+    "sha256": "1e6c5dc2f455ca438d9c91a2a90649f5e6c9cae0c2596f8cacef10b64d508e94"
+  },
+  "reviewed_source_manifest_sha256": "ba657d2e5527429e980822a23efd0177be20c63d494a2187224f4191077640ff",
+  "reason": "Actual five-case supplied-mask Slicer/headless comparison and independent Slicer repeat reviewed in the exact bound execution decision. Authorization is for a consistent complete technical replay, not clinical or diagnostic equivalence.",
+  "additional_user_permission_required": false,
+  "decision_date": "2026-12-08"
+}

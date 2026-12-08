@@ -1,0 +1,2 @@
+-r ../full162/requirements-full162.txt
+# Identical baseline/inference runtime; no model training or scikit-learn here.

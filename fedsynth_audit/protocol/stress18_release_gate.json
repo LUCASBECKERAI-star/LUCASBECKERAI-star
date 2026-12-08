@@ -1,0 +1,51 @@
+{
+  "status": "APPROVED_FOR_FROZEN_STRESS18",
+  "stress_manifest_sha256": "ebdbdff57609741515d6d815475936e444d610932b2792341b4b2b5898dc6fcc",
+  "primary_manifest_sha256": "f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437",
+  "model_sha256": "52837d959b844bf83664d7e1e575d1a5f8cfbbec29bf1d52f3e59cc688d99fda",
+  "parity_review_record": {
+    "path": "fedsynth_audit/review/Slicer_Technical_Replay_Decision_20261208.md",
+    "sha256": "1e6c5dc2f455ca438d9c91a2a90649f5e6c9cae0c2596f8cacef10b64d508e94"
+  },
+  "primary_replay_binding_mode": "same_run_successful_aggregate",
+  "primary_replay_run_id": null,
+  "primary_aggregation_status_sha256": null,
+  "primary_case_identity_sha256": null,
+  "reviewed_source_manifest_sha256": "33761a3f3a9dcc155408f79f9e3e2fe752bafa3b806930121d56874948c033c3",
+  "threads": 2,
+  "max_parallel_cases": 2,
+  "conditions": [
+    "baseline",
+    "background_zero",
+    "noise_0.03",
+    "noise_0.06",
+    "blur_filter_only",
+    "blur_filter_then_zero",
+    "blur_filter_restore_background",
+    "downup_filter_only",
+    "downup_filter_then_zero",
+    "downup_filter_restore_background"
+  ],
+  "baseline_reproduction_policy": {
+    "declared_at": "2026-12-08",
+    "rationale": "Technical engineering limits declared after inspecting known pilot data and before the future Stress18 execution. Not clinically validated and not a retrospective Slicer-parity adjudication. Exceedance blocks scientific release and retains outputs; thresholds are never adjusted automatically.",
+    "scope": [
+      "fixed_nonzero_mask"
+    ],
+    "quantities": [
+      "plane0",
+      "plane1",
+      "plane2",
+      "median_fusion"
+    ],
+    "max_abs_difference_hu": 1.0,
+    "mean_abs_difference_hu": 0.01,
+    "input_hashes_exact": true,
+    "evaluation_roi_exact": true,
+    "exact_one_slice_activation_exact": true,
+    "output_background_hu_exact": -1024.0
+  },
+  "reason": "Same concrete reviewed Slicer decision as the primary replay; execution remains conditional on the actual successful exact primary aggregate and immutable upstream binding. Baseline engineering limits remain unchanged.",
+  "additional_user_permission_required": false,
+  "decision_date": "2026-12-08"
+}
