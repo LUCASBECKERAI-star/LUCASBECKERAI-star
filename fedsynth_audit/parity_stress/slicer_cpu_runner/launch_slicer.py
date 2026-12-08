@@ -45,7 +45,7 @@ def main():
                OMP_NUM_THREADS=str(args.threads), MKL_NUM_THREADS=str(args.threads), OPENBLAS_NUM_THREADS=str(args.threads),
                LIBGL_ALWAYS_SOFTWARE="1", QT_XCB_GL_INTEGRATION="xcb_glx")
     cmd = ["xvfb-run", "--auto-servernum", "--server-args=-screen 0 1280x1024x24 -nolisten tcp",
-           runtime["slicer_executable"], "--no-splash", "--no-main-window", "--testing",
+           runtime["slicer_executable"], "--no-splash", "--testing",
            "--additional-module-paths", str(Path(runtime["extension_root"])/"ModalityConverter"),
            "--python-script", str(HERE/"slicer_app_entry.py")]
     with (args.out/"slicer_stdout_stderr.log").open("w") as log:
@@ -70,6 +70,7 @@ def main():
         raise SystemExit(f"Real Slicer failed or produced no completion receipt: code={returncode}; inspect log")
     record = json.loads(receipt.read_text())
     if not record.get("success"):
+        print(record.get("error", json.dumps(record)), file=sys.stderr, flush=True)
         raise SystemExit("Real Slicer reported failure; inspect application_result.json")
     print(json.dumps(record, indent=2))
 

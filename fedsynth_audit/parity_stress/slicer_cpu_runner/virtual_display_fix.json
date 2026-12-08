@@ -1,0 +1,15 @@
+{
+  "checked_at_utc": "2026-12-08T10:58:25.213216+00:00",
+  "source_run": 48044063878,
+  "artifact_id": 16160615950,
+  "artifact_bytes": 102538812,
+  "artifact_sha256": "8858a9b85835015384024e7a68c8aaaec1e6fbfa699a220564f5e89f7d15c21b",
+  "observed_error": "Original resetSliceViews calls missing layout manager under --no-main-window",
+  "fix": "Remove --no-main-window; run real main window/layout manager inside existing Xvfb with software rendering",
+  "upstream_source_unchanged": true,
+  "showAllFiles_original_default_retained": true,
+  "numerical_pipeline_unchanged": true,
+  "new_early_probe": "Require actual mainWindow/layoutManager, exercise resetSliceViews and setSliceViewerLayers on software-only probe",
+  "local_syntax_and_yaml_passed": true,
+  "real_runtime_with_fix_yet_executed": false
+}

@@ -24,6 +24,11 @@ def run():
     sys.path.insert(0, str(Path(config["extension_root"])/"ModalityConverter"))
     from audit_common import sha256, write_json
     assert hasattr(slicer, "mrmlScene") and slicer.app is not None, "Missing real Slicer application context"
+    # Original upstream always calls resetSliceViews. Keep a real main window
+    # inside Xvfb; --no-main-window leaves its required layout manager absent.
+    assert slicer.util.mainWindow() is not None, "Original extension requires a real main window inside Xvfb"
+    assert slicer.app.layoutManager() is not None, "Original extension requires Slicer's real layout manager"
+    slicer.util.resetSliceViews()
     assert str(slicer.app.applicationVersion) == "5.10.0", slicer.app.applicationVersion
     # Download revision 34045 corresponds to this release Git commit. The real
     # app exposes its abbreviated Git SHA, not the download site's numeric ID.
@@ -52,6 +57,7 @@ def run():
                 "simpleitk": sitk.Version_VersionString(), "vtk": vtk.vtkVersion.GetVTKVersion(),
                 "source_files_sha256": actual, "ort_available_providers": ort.get_available_providers(),
                 "torch_intra_op_threads": torch.get_num_threads(), "torch_inter_op_threads": torch.get_num_interop_threads(),
+                "real_main_window_and_layout_manager_present": True,
                 "itk_threads_requested_environment": os.environ.get("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS"),
                 "actual_n4_cli_threads_independently_observed": False}
     write_json(root/"actual_versions.json", versions)
@@ -77,9 +83,12 @@ def run():
         if cli.GetStatus() & cli.ErrorsMask: raise RuntimeError(cli.GetErrorText())
         result = slicer.util.arrayFromVolume(out)
         assert result.shape == mri_array.shape and np.isfinite(result).all()
+        # Exercise the original extension's display helpers before a real case.
+        slicer.util.setSliceViewerLayers(background=out, foreground=mr)
+        slicer.util.resetSliceViews()
         write_json(root/"n4_software_probe.json", {"cli_status": cli.GetStatusString(), "parameters": parameters,
                    "shape": list(result.shape), "all_finite": True, "synthetic_software_probe_only": True,
-                   "not_a_study_case": True})
+                   "not_a_study_case": True, "real_layout_and_display_helpers_exercised": True})
         status = "REAL_SLICER_APP_PREFLIGHT_PASSED_NO_PATIENT_RESULTS"
     else:
         from slicer_export import export_case
