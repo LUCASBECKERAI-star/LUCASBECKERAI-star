@@ -1,0 +1,138 @@
+name: FedSynthCT separate exploratory original MRI automask A1 pilot
+
+on:
+  push:
+    branches: [fedsynth-methods-audit-20261208]
+    paths:
+      - '.github/workflows/fedsynth-slicer-automask-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: fedsynth-exploratory-automask-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  slicer_reference:
+    name: Exploratory original automask ${{ matrix.case_id }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {case_id: 1BA001, repeat: 1}
+          # A1 exploratory pilot only; no automatic expansion or favorable-arm selection.
+    env:
+      PYTHONUNBUFFERED: '1'
+      HARNESS: fedsynth_audit/parity_stress
+      ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - name: Check out isolated research branch
+        uses: actions/checkout@v4
+
+      - name: Preserve job identity and harness hashes
+        run: |
+          mkdir -p result
+          python3 - <<'PY'
+          import hashlib,json,os,platform,sys
+          from pathlib import Path
+          root=Path(os.environ['HARNESS'])
+          files={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in sorted(root.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
+          if not files: raise SystemExit('Harness was not deployed with this workflow')
+          record={'repository':os.environ.get('GITHUB_REPOSITORY'),'run_id':os.environ.get('GITHUB_RUN_ID'),
+            'commit':os.environ.get('GITHUB_SHA'),'ref':os.environ.get('GITHUB_REF'),
+            'host_python':sys.version,'platform':platform.platform(),'harness_files_sha256':files,
+            'cpu_threads_requested':2,'original_brainsroiauto_threads':4,
+            'experiment':'AMENDMENT_04_original_inputMask_None','uses_gpu':False,'clinical_parity_claim':False}
+          Path('result/job_provenance.json').write_text(json.dumps(record,indent=2)+'\n')
+          protocol=root/'slicer_cpu_runner/AUTOMASK_PROTOCOL_AMENDMENT_04.md'
+          Path('result/AMENDMENT_04_MRI_Automask_Pilot.md').write_bytes(protocol.read_bytes())
+          PY
+
+      - name: Download previously verified original public MRI CT and mask files
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48038771192
+          name: fedsynth-pilot-originals-retry-20261208
+          path: inputs/originals
+
+      - name: Download previously verified released ONNX checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48037436019
+          name: fedsynth-li-released-checkpoint-20261208
+          path: inputs/model
+
+      - name: Verify all nine original hashes and the exact released checkpoint
+        run: |
+          python3 "$HARNESS/slicer_cpu_runner/verify_job_inputs.py" \
+            --originals inputs/originals --model-dir inputs/model --out result/verified_inputs.json
+
+      - name: Install official Slicer system libraries and a virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libglu1-mesa libpulse-mainloop-glib0 libnss3 libasound2 qt5dxcb-plugin libsm6 \
+            libgl1-mesa-dri xvfb xauth git ca-certificates
+
+      - name: Prepare checksum-pinned real Slicer and reviewed upstream extension
+        run: |
+          python3 "$HARNESS/slicer_cpu_runner/prepare_runtime.py" \
+            --workdir "$RUNNER_TEMP/fedsynth_slicer_runtime" --execute
+
+      - name: Exercise actual Slicer app N4 CLI and package interoperability
+        run: |
+          python3 "$HARNESS/slicer_cpu_runner/launch_slicer.py" \
+            --runtime "$RUNNER_TEMP/fedsynth_slicer_runtime/runtime.json" \
+            --preflight --threads 2 --timeout-minutes 5 --out result/software_preflight
+
+      - name: Export original BRAINSROIAuto then N4 and inference with inputMask None
+        run: |
+          python3 "$HARNESS/slicer_cpu_runner/launch_slicer_automask.py" \
+            --runtime "$RUNNER_TEMP/fedsynth_slicer_runtime/runtime.json" \
+            --case-dir "inputs/originals/${{ matrix.case_id }}" \
+            --model inputs/model/fedsynthct_lietal_t1w_brain.onnx \
+            --threads 2 --timeout-minutes 45 --out result/case_trace
+
+      - name: Preserve bootstrap receipts and every partial or complete stage
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          root=Path('result');root.mkdir(exist_ok=True)
+          runtime=Path(os.environ['RUNNER_TEMP'])/'fedsynth_slicer_runtime'
+          target=root/'runtime_provenance';target.mkdir(exist_ok=True)
+          for name in ['bootstrap.log','runtime.json','slicer_pip_freeze.txt','slicer_constraints.txt']:
+            source=runtime/name
+            if source.is_file():shutil.copy2(source,target/name)
+          files=sorted(p for p in root.rglob('*') if p.is_file() and p.name!='SHA256SUMS.txt')
+          def sha(p):
+            h=hashlib.sha256()
+            with p.open('rb') as f:
+              for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+            return h.hexdigest()
+          (root/'SHA256SUMS.txt').write_text(''.join(sha(p)+'  '+p.relative_to(root).as_posix()+'\n' for p in files))
+          print('Preserved',len(files),'files and',sum(p.stat().st_size for p in files),'bytes; no arrays discarded.')
+          PY
+
+      - name: Upload full lossless stages and provenance even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth-exploratory-slicer-automask-${{ matrix.case_id }}-20261208
+          path: result
+          compression-level: 6
+          retention-days: 30
+          if-no-files-found: error
