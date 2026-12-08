@@ -18,7 +18,12 @@ from stress_conditions import condition_arrays, input_difference
 
 
 def metrics(ct, prediction, ranges, mask):
-    valid = (mask != 0) & np.isfinite(ct) & np.isfinite(prediction)
+    if not (ct.shape == prediction.shape == ranges.shape == mask.shape):
+        raise ValueError("Stress evaluation arrays have mismatched shapes")
+    for label, array in (("ct", ct), ("prediction", prediction), ("range", ranges), ("mask", mask)):
+        if not np.isfinite(array).all():
+            raise ValueError(f"Non-finite {label}; the evaluation support must not shrink silently")
+    valid = mask != 0
     regions = {"full": valid, "low_ct_lt_minus200": valid & (ct < -200),
                "soft_minus200_to_lt200": valid & (ct >= -200) & (ct < 200),
                "bone_200_to_lt500": valid & (ct >= 200) & (ct < 500),
@@ -56,8 +61,12 @@ def paired_contrasts(rows):
                 (f"{label}_filter_with_outside_fixed", [(1, f"{label}_filter_restore_background"), (-1, "baseline")]),
                 (f"{label}_added_zero_after_filter", [(1, f"{label}_filter_then_zero"), (-1, f"{label}_filter_only")]),
                 (f"{label}_filter_effect_with_zero_background", [(1, f"{label}_filter_then_zero"), (-1, "background_zero")]),
-                (f"{label}_filter_zero_interaction", [(1, f"{label}_filter_then_zero"), (-1, f"{label}_filter_only"),
+                (f"{label}_historical_mixed_background_contrast", [(1, f"{label}_filter_then_zero"), (-1, f"{label}_filter_only"),
                                                       (-1, "background_zero"), (1, "baseline")]),
+                (f"{label}_zero_vs_original_background_with_filter", [(1, f"{label}_filter_then_zero"), (-1, f"{label}_filter_restore_background")]),
+                (f"{label}_filter_zero_interaction_fixed_background_levels", [(1, f"{label}_filter_then_zero"), (-1, f"{label}_filter_restore_background"),
+                                                      (-1, "background_zero"), (1, "baseline")]),
+                (f"{label}_outside_filtering_with_inside_fixed", [(1, f"{label}_filter_only"), (-1, f"{label}_filter_restore_background")]),
             ])
         metric_names = [k for k in next(iter(arms.values())) if k.endswith("_mae_hu") or k in ("p95_range_hu", "mean_range_hu")]
         for name, terms in comparisons:
@@ -132,6 +141,7 @@ def main(argv=None):
         case_dir.mkdir()
         record = {"case_id": case["case_id"], "center": case["center"], "source_npz": str(source),
                   "source_npz_sha256": source_hash, "source_manifest_sha256": sha256(manifest_path), "conditions": []}
+        baseline_counts = None
         for name, changed, spec in condition_arrays(base, mask, case["case_id"]):
             difference = input_difference(base, changed, mask)
             path = case_dir/f"{name}.npz"
@@ -142,6 +152,19 @@ def main(argv=None):
             else:
                 start = time.perf_counter()
                 planes, timing = po.infer_planes_official(session, changed, mask)
+                for plane_name, plane in planes.items():
+                    if plane.shape != ct.shape or not np.isfinite(plane).all():
+                        raise ValueError(f"{case['case_id']}/{name}/{plane_name}: invalid model output")
+                if name == "baseline":
+                    comparisons = {}
+                    with np.load(source, allow_pickle=False) as original:
+                        for plane_name, plane in planes.items():
+                            saved = original[plane_name]
+                            diff = np.abs(plane.astype(np.float64) - saved.astype(np.float64))
+                            comparisons[plane_name] = {"n_changed": int(np.count_nonzero(diff)),
+                                "mean_abs_difference_hu": float(diff.mean()), "max_abs_difference_hu": float(diff.max())}
+                    record["baseline_vs_source_planes"] = comparisons
+                    write_json(case_dir/"conditions_manifest.json", record)
                 stack = np.stack([planes[f"plane{a}"] for a in range(3)])
                 fused = np.median(stack, axis=0).astype(np.float32)
                 ranges = np.ptp(stack, axis=0).astype(np.float32)
@@ -150,6 +173,11 @@ def main(argv=None):
                 np.savez_compressed(path, mr=changed, **planes, median_fusion=fused, crossplane_range=ranges, crossplane_mad=mad)
                 row = {"case_id": case["case_id"], "center": case["center"], "condition": name,
                        **metrics(ct, fused, ranges, mask), "inference_seconds": sum(timing.values())}
+                counts = {key: value for key, value in row.items() if key.endswith("_n")}
+                if name == "baseline":
+                    baseline_counts = counts
+                elif counts != baseline_counts:
+                    raise ValueError(f"{case['case_id']}/{name}: changed regional evaluation voxel counts")
                 rows.append(row)
                 record["conditions"].append({"condition": name, "specification": spec, "input_difference": difference,
                                              "file": path.name, "sha256": sha256(path), "inference_performed": True,

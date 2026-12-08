@@ -43,7 +43,8 @@ def main():
     ap.add_argument("--workdir", type=Path, required=True)
     ap.add_argument("--execute", action="store_true")
     args = ap.parse_args()
-    plan = {"slicer_version": "5.10.0", "revision": "34045", "linux_build_date": "2025-11-10",
+    plan = {"slicer_version": "5.10.0", "revision": "34045", "app_repository_revision": "a2b6d08",
+            "slicer_release_commit": "a2b6d082be04274a849884fbb1e85634a9df90fb", "linux_build_date": "2025-11-10",
             "slicer_url": SLICER_URL, "slicer_sha512": SLICER_SHA512,
             "upstream_url": UPSTREAM_URL, "upstream_commit": UPSTREAM_COMMIT,
             "python_expected": "3.12.10", "numpy_preserved": "2.0.2", "torch": "2.5.1+cpu",

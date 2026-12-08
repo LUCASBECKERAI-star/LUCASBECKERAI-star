@@ -1,0 +1,17 @@
+{
+  "checked_at_utc": "2026-12-08T10:40:42.121069+00:00",
+  "source_run": 48040784646,
+  "failed_job": 147389239110,
+  "artifact_id": 16158746566,
+  "artifact_sha256": "e05b26878b769a06581e701ae04d35a21118ff82c138d46d49320e71dc18ab6f",
+  "observed_error": "AssertionError: a2b6d08",
+  "failure_stage": "Real app identity assertion before N4",
+  "incorrect_expectation": "slicer.app.repositoryRevision == 34045",
+  "correct_expectation": "slicer.app.repositoryRevision == a2b6d08",
+  "official_commit": "a2b6d082be04274a849884fbb1e85634a9df90fb",
+  "official_commit_url": "https://github.com/Slicer/Slicer/commit/a2b6d082be04274a849884fbb1e85634a9df90fb",
+  "binary_checksum_unchanged": true,
+  "identity_gate_retained": true,
+  "local_syntax_and_yaml_passed": true,
+  "patched_remote_run_started_by_this_agent": false
+}

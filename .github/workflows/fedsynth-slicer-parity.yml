@@ -1,4 +1,4 @@
-name: FedSynthCT real Slicer CPU reference traces
+name: FedSynthCT real Slicer CPU reference traces with verified release Git identity
 
 on:
   push:

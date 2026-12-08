@@ -1,10 +1,12 @@
 # Echter 3D-Slicer-Referenzlauf auf einer CPU-Maschine
 
-**Ergebnis der Machbarkeitsprüfung:** Ein echter Referenzlauf ohne GPU ist plausibel und konkret vorbereitet. Es liegt eine offizielle Linux-Binaryquelle mit beobachteter SHA512-Prüfsumme vor. Die folgenden Skripte wurden nur lokal erstellt und auf Syntax/Argumente geprüft. **Weder Slicer-Binarydownload noch Installation, App-Probe oder Referenzlauf wurden mit diesem Paket bereits ausgeführt.**
+**Aktueller Ausführungsstand:** Der echte CPU-Workflow wurde inzwischen durch den koordinierenden Arbeitslauf gestartet. Im ersten Run `48040784646` bestanden die Originaldaten-, Checkpoint-, Binary- und Installationsgates. Die reale Slicer-App startete und importierte die benötigten Pakete; sie stoppte vor der N4-Probe an einer falsch zugeordneten Revisionskennung. Die belegte Korrektur ist unten dokumentiert. **Ein erfolgreicher N4- oder vollständiger Referenzlauf liegt aus diesem ersten Versuch noch nicht vor.**
 
 ## Festgelegte Referenzumgebung
 
 Wir legen für diese neue technische Gegenprobe Slicer **5.10.0, Revision 34045, Linux-Build vom 10.11.2025** fest. Das ist bewusst ein identifizierbarer Referenzbuild, keine Behauptung über die unbekannte historische Slicer-Installation und keine Behauptung, es sei die neueste Slicer-Version.
+
+Die Downloadseiten-Kennung `34045` ist von `slicer.app.repositoryRevision` zu unterscheiden: Im echten SHA512-geprüften Build liefert diese App-Eigenschaft `a2b6d08`. Das ist der primär bestätigte [Releasecommit `a2b6d082be04274a849884fbb1e85634a9df90fb`](https://github.com/Slicer/Slicer/commit/a2b6d082be04274a849884fbb1e85634a9df90fb), Commitnachricht „ENH: Slicer 5.10.0“ vom 10.11.2025. Die korrigierte App-Prüfung verlangt genau diesen Kurzcommit; das Identitätsgate wird nicht entfernt oder durch einen beliebigen Versionsstring ersetzt. Die Binary-SHA512 bleibt unverändert.
 
 Offizielle Quelle: [Downloadseite für Slicer 5.10](https://download.slicer.org/?version=5.10), eingesehen am 08.12.2026. Der dort verlinkte Linuxdownload lautet:
 
@@ -18,7 +20,7 @@ Die dort veröffentlichte SHA512-Prüfsumme:
 2ea56b6f0c027fa73c832b23c34948e69b1b5124edf337a35f6a062f5cb78e7feb792c11bc02a4986f26e458ddfd954b00255953018bf6cc7d73834aba9f0267
 ```
 
-Das Vorbereitungsprogramm prüft diese Prüfsumme, bevor irgendeine Datei aus dem Download ausgeführt wird. Bei Abweichung gibt es keinen automatischen Wechsel auf „latest“ oder einen anderen Mirror. Die Binary wurde hier noch nicht heruntergeladen; die beobachtete Prüfsumme ist daher bisher eine **Sollprüfsumme**, keine bereits gemessene Istprüfsumme.
+Das Vorbereitungsprogramm prüft diese Prüfsumme, bevor irgendeine Datei aus dem Download ausgeführt wird. Bei Abweichung gibt es keinen automatischen Wechsel auf „latest“ oder einen anderen Mirror. Im ersten echten Run wurde die Archivprüfsumme erfolgreich gemessen und mit diesem Sollwert abgeglichen; `runtime_provenance/runtime.json` im Ergebnisartefakt bewahrt die gemessene Istprüfsumme auf. Der danach aufgetretene Revisionsfehler ist oben beschrieben.
 
 ## Python- und Modellkompatibilität
 

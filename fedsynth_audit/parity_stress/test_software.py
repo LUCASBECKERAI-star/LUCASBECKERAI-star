@@ -137,8 +137,24 @@ class ComparisonSoftwareTests(unittest.TestCase):
                 for cond, value in [("baseline", 10), ("background_zero", 12), ("blur_filter_only", 15),
                                     ("blur_filter_then_zero", 20), ("blur_filter_restore_background", 14)]]
         result = {r["contrast"]: r for r in paired_contrasts(rows)}
-        self.assertEqual(result["blur_filter_zero_interaction"]["delta_full_mae_hu"], 3)
+        self.assertEqual(result["blur_historical_mixed_background_contrast"]["delta_full_mae_hu"], 3)
+        self.assertEqual(result["blur_filter_zero_interaction_fixed_background_levels"]["delta_full_mae_hu"], 4)
+        self.assertEqual(result["blur_zero_vs_original_background_with_filter"]["delta_full_mae_hu"], 6)
+        self.assertEqual(result["blur_outside_filtering_with_inside_fixed"]["delta_full_mae_hu"], 1)
         self.assertEqual(result["blur_added_zero_after_filter"]["delta_full_mae_hu"], 5)
+
+    def test_nonfinite_prediction_cannot_silently_remove_evaluation_voxels(self):
+        ct = np.ones((2, 2, 2), dtype=np.float32)
+        for field in ("ct", "prediction", "range", "mask"):
+            data = {key: ct.copy() for key in ("ct", "prediction", "range", "mask")}
+            data[field][0, 0, 0] = np.nan
+            with self.assertRaises(ValueError):
+                metrics(data["ct"], data["prediction"], data["range"], data["mask"])
+
+    def test_mismatched_evaluation_shapes_rejected(self):
+        ct = np.ones((2, 2, 2), dtype=np.float32)
+        with self.assertRaises(ValueError):
+            metrics(ct, ct, ct, ct[:1])
 
 
 if __name__ == "__main__":

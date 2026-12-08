@@ -25,7 +25,9 @@ def run():
     from audit_common import sha256, write_json
     assert hasattr(slicer, "mrmlScene") and slicer.app is not None, "Missing real Slicer application context"
     assert str(slicer.app.applicationVersion) == "5.10.0", slicer.app.applicationVersion
-    assert str(slicer.app.repositoryRevision) == "34045", slicer.app.repositoryRevision
+    # Download revision 34045 corresponds to this release Git commit. The real
+    # app exposes its abbreviated Git SHA, not the download site's numeric ID.
+    assert str(slicer.app.repositoryRevision) == "a2b6d08", slicer.app.repositoryRevision
     assert sys.version_info[:3] == (3, 12, 10), sys.version
     assert np.__version__ == "2.0.2", np.__version__
     assert torch.__version__ == "2.5.1+cpu", torch.__version__
@@ -44,6 +46,7 @@ def run():
     actual = {name: sha256(path) for name, path in source_paths.items()}
     assert actual == expected, "Installed extension source hashes changed"
     versions = {"slicer": str(slicer.app.applicationVersion), "slicer_revision": str(slicer.app.repositoryRevision),
+                "slicer_download_revision": "34045", "slicer_release_commit": "a2b6d082be04274a849884fbb1e85634a9df90fb",
                 "python": sys.version, "numpy": np.__version__, "torch": torch.__version__,
                 "monai": monai.__version__, "onnxruntime": ort.__version__,
                 "simpleitk": sitk.Version_VersionString(), "vtk": vtk.vtkVersion.GetVTKVersion(),
