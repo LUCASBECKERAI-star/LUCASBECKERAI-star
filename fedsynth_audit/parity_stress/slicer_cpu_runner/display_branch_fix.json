@@ -1,0 +1,20 @@
+{
+  "checked_at_utc": "2026-12-08T10:50:01.311709+00:00",
+  "source_run": 48042320478,
+  "artifact_id": 16160515332,
+  "artifact_sha256": "8a6b726c71b4dca6b526aad17bf81604b52213660302a4c655c3aabd83a7fc7d",
+  "observed_error": "AttributeError: vtkMRMLScalarVolumeDisplayNode has no RemoveAllViewIDs",
+  "completed_before_error": "Real Slicer N4 plus all preprocessing stages; ONNX not started",
+  "fix": "Original runInference public default showAllFiles=True; retain exact upstream sources",
+  "voxel_or_geometry_transform_change": false,
+  "parameter_recorded_in_manifest": true,
+  "next_matrix": [
+    {
+      "case_id": "1BA001",
+      "repeat": 1
+    }
+  ],
+  "local_ast_yaml_passed": true,
+  "software_tests_output": "...................\n----------------------------------------------------------------------\nRan 19 tests in 0.193s\n\nOK\n",
+  "full_real_slicer_trace_with_fix_executed": false
+}

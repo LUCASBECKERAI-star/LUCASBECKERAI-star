@@ -1,4 +1,4 @@
-name: FedSynthCT real Slicer CPU reference traces with verified release Git identity
+name: FedSynthCT real Slicer CPU A1 smoke trace using original display default
 
 on:
   push:
@@ -22,13 +22,11 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         include:
           - {case_id: 1BA001, repeat: 1}
-          - {case_id: 1BA001, repeat: 2}
-          - {case_id: 1BB002, repeat: 1}
-          - {case_id: 1BC001, repeat: 1}
+          # Complete one genuine case first; expand only after this full trace passes.
     env:
       PYTHONUNBUFFERED: '1'
       HARNESS: fedsynth_audit/parity_stress

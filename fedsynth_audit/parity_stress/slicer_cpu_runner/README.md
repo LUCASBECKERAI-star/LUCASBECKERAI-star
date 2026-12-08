@@ -2,6 +2,8 @@
 
 **Aktueller Ausführungsstand:** Der echte CPU-Workflow wurde inzwischen durch den koordinierenden Arbeitslauf gestartet. Im ersten Run `48040784646` bestanden die Originaldaten-, Checkpoint-, Binary- und Installationsgates. Die reale Slicer-App startete und importierte die benötigten Pakete; sie stoppte vor der N4-Probe an einer falsch zugeordneten Revisionskennung. Die belegte Korrektur ist unten dokumentiert. **Ein erfolgreicher N4- oder vollständiger Referenzlauf liegt aus diesem ersten Versuch noch nicht vor.**
 
+Im zweiten Run `48042320478` bestand die echte App-/N4-Softwareprobe. Die reale N4-Korrektur von `1BA001` und die zehn Vorverarbeitungsstufen wurden ausgeführt und gespeichert. Danach brach der originale, nur die Anzeige betreffende Zweig `showAllFiles=False` mit `AttributeError: RemoveAllViewIDs` ab; diese Methode ist in der verwendeten Slicer-API nicht vorhanden. Vor ONNX-Inferenz wurde gestoppt. Der Exporter verwendet jetzt den originalen Default `showAllFiles=True`, unveränderten Upstreamcode und unveränderte numerische Tensoren. Der Parameter wird ausdrücklich im Manifest protokolliert. Der nächste Workflow führt zunächst **nur A1** aus, damit der vollständige Pfad gelingt, bevor Wiederholungen und weitere Fälle gestartet werden.
+
 ## Festgelegte Referenzumgebung
 
 Wir legen für diese neue technische Gegenprobe Slicer **5.10.0, Revision 34045, Linux-Build vom 10.11.2025** fest. Das ist bewusst ein identifizierbarer Referenzbuild, keine Behauptung über die unbekannte historische Slicer-Installation und keine Behauptung, es sei die neueste Slicer-Version.

@@ -126,6 +126,8 @@ def export_case(case_dir, model_path, out, threads=1):
                          "upstream_commit": UPSTREAM_COMMIT, "upstream_files_sha256": hashes,
                          "slicer_version": str(slicer.app.applicationVersion),
                          "slicer_revision": str(slicer.app.repositoryRevision),
+                         "upstream_show_all_files": True,
+                         "upstream_display_branch": "original default; avoids obsolete RemoveAllViewIDs call in False branch without patching upstream",
                          "model_space_geometry": "array-only; CopyOrientation is not accepted as native-space mapping",
                          "n4_threads_requested_via_environment": threads,
                          "n4_thread_count_verification": "not independently observed; use repeated Slicer exports",
@@ -166,7 +168,7 @@ def export_case(case_dir, model_path, out, threads=1):
         model.getPreprocessingTransform = types.MethodType(traced_get_transform, model)
         output_node = slicer.mrmlScene.AddNewNodeByClass("vtkMRMLScalarVolumeNode", f"Audit_sCT_{case_dir.name}")
         # Upstream preprocess calls the REAL Slicer N4 CLI; upstream runInference itself remains unchanged.
-        result = model.runInference(inputVolume=mr_node, outputVolume=output_node, inputMask=mask_node, showAllFiles=False)
+        result = model.runInference(inputVolume=mr_node, outputVolume=output_node, inputMask=mask_node, showAllFiles=True)
         capture.finish()
         official_fused = rec.save("median_fusion", as_numpy(result))
         reconstructed = np.median(np.stack([capture.planes[f"plane{a}"] for a in range(3)]), axis=0)
