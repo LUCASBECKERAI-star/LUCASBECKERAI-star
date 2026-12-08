@@ -23,7 +23,8 @@ from sklearn.preprocessing import StandardScaler
 
 from regional_qa import FEATURE_GROUPS, REGIONAL_FEATURES, TARGETS, clean_json, sha256
 
-VERSION = "regional-qa-loco-fixed-20261208-v1"
+VERSION = "regional-qa-loco-fixed-20261208-v2-frozen-primary"
+PRIMARY_MANIFEST_SHA256 = "f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437"
 RIDGE_ALPHA = 1.0
 BOOTSTRAP_REPLICATES = 5000
 BOOTSTRAP_SEED = 20261208
@@ -61,6 +62,27 @@ def normalized_ids(frame, label):
         ids = frame.loc[frame.case_id.duplicated(keep=False), "case_id"].tolist()
         raise ValueError(f"{label}: duplicate case IDs: {ids}")
     return frame
+
+
+def verify_primary_cohort(cases, primary_manifest_path):
+    """Bind the actual fitting run to the original 162, not an arbitrary matching list."""
+    if primary_manifest_path is None:
+        raise ValueError("The original SHA256-pinned 162-case primary manifest is required")
+    path = Path(primary_manifest_path)
+    if sha256(path) != PRIMARY_MANIFEST_SHA256:
+        raise ValueError("Primary manifest SHA256 differs from the frozen 162-case cohort")
+    frozen = normalized_ids(pd.read_csv(path, dtype={"case_id": str, "center": str}), "frozen primary manifest")
+    cases = normalized_ids(cases, "cases.csv")
+    if len(frozen) != 162 or frozen.groupby("center").size().to_dict() != {"A": 54, "B": 54, "C": 54}:
+        raise ValueError("The primary cohort must contain exactly 162 cases, 54 per center")
+    if "cohort_role" not in frozen or not frozen.cohort_role.eq("primary_162_frozen").all():
+        raise ValueError("Unexpected cohort role in primary manifest")
+    expected = dict(zip(frozen.case_id, frozen.center))
+    observed = dict(zip(cases.case_id, cases.center))
+    if observed != expected:
+        raise ValueError("Cases for fitting differ from the original frozen 162 IDs/centers")
+    return {"primary_manifest_path": str(path.resolve()), "primary_manifest_sha256": PRIMARY_MANIFEST_SHA256,
+            "n_cases": 162, "center_counts": {"A": 54, "B": 54, "C": 54}}
 
 
 def validate_table(features, cases):
@@ -257,7 +279,7 @@ def compare_models(predictions, n_bootstrap=BOOTSTRAP_REPLICATES):
     return pd.DataFrame(rows)
 
 
-def run(features_path, cases_path, out):
+def run(features_path, cases_path, out, *, primary_manifest_path=None, software_test_only=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     report = {"analysis_version": VERSION, "status": "VALIDATING_INPUTS",
@@ -273,11 +295,19 @@ def run(features_path, cases_path, out):
               "minimum_training_requirement": "One finite training case is the computational minimum only, not a power or adequacy criterion.",
               "prediction_policy": "All models use max(0, raw_prediction) fixed before this run. Raw predictions retained.",
               "missing_feature_policy": "Only structural regional NaN values allowed; training median imputation; all-missing training columns fixed to zero and recorded.",
-              "no_hyperparameter_search": True, "binary_classification_or_auroc": False}
+              "no_hyperparameter_search": True, "binary_classification_or_auroc": False,
+              "software_test_only": bool(software_test_only)}
     try:
         report.update({"features_sha256": sha256(features_path), "cases_sha256": sha256(cases_path)})
         features = pd.read_csv(features_path, dtype={"case_id": str, "center": str})
         cases = pd.read_csv(cases_path, dtype={"case_id": str, "center": str})
+        if software_test_only:
+            fixture_cases = normalized_ids(cases, "software fixture cases")
+            if not fixture_cases.case_id.str.startswith("SOFTWARE_TEST_").all():
+                raise ValueError("Software-only entry point refuses real patient case IDs")
+            report["study_scope"] = "SOFTWARE TEST ONLY: artificial fixtures, no imaging study evidence"
+        else:
+            report["frozen_primary_verification"] = verify_primary_cohort(cases, primary_manifest_path)
         table = validate_table(features, cases)
         predictions, folds, audits = fit_loco(table)
         summary = summarize(predictions)
@@ -292,6 +322,8 @@ def run(features_path, cases_path, out):
                        "center_counts": table.groupby("center").size().to_dict(),
                        "n_expected_folds": len(folds), "n_failed_folds": int(folds.status.ne("ok").sum()),
                        "n_bootstrap": BOOTSTRAP_REPLICATES})
+        if software_test_only and report["status"] == "COMPLETE_EXPLORATORY_POSTHOC":
+            report["status"] = "COMPLETE_SOFTWARE_TEST_ONLY"
     except Exception as exc:
         report.update({"status": "FAILED_NO_VALID_ANALYSIS", "failure": f"{type(exc).__name__}: {exc}"})
         (out / "provenance.json").write_text(json.dumps(clean_json(report), indent=2, allow_nan=False) + "\n")
@@ -304,9 +336,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--features", type=Path, required=True)
     parser.add_argument("--cases", type=Path, required=True, help="Frozen complete case_id,center CSV; extra manifest columns ignored")
+    parser.add_argument("--primary-manifest", type=Path, required=True, help="Original hash-pinned primary_162_frozen.csv")
     parser.add_argument("--out", type=Path, required=True, help="New output directory; existing results are never overwritten")
     args = parser.parse_args()
-    report = run(args.features, args.cases, args.out)
+    report = run(args.features, args.cases, args.out, primary_manifest_path=args.primary_manifest)
     print(json.dumps({k: report[k] for k in ("status", "n_cases", "n_centers", "n_failed_folds")}))
     if report["status"] != "COMPLETE_EXPLORATORY_POSTHOC":
         raise SystemExit(2)

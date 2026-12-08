@@ -1,0 +1,16 @@
+{
+  "checked_at_utc": "2026-12-08T11:12:01.280303+00:00",
+  "status": "EXPANSION_PREPARED_AFTER_ACTUALLY_COMPLETE_VERIFIED_A1",
+  "successful_smoke_run": 48045647681,
+  "successful_smoke_commit": "76f89ffa39def2a731570517b54a3c489fb109dd",
+  "smoke_artifact_id": 16161281745,
+  "smoke_zip_sha256": "42fd308fd1b62e9f2fbcc236d746c13226994cc6c9dad0fc275ea7f8b802519c",
+  "smoke_manifest_sha256": "4ccef5c66916bc4cafdebeda0a82b67d1d791351cb02a8c882ab40f4df840873",
+  "actual_smoke_files_hashed": 31,
+  "actual_required_stages_verified": 15,
+  "source_resize_run": 48043067172,
+  "all_six_resize_hashes_verified": true,
+  "workflow_syntax_and_prerequisite_gate_verified": true,
+  "remote_expansion_started_by_this_agent": false,
+  "comparative_parity_not_yet_adjudicated": true
+}

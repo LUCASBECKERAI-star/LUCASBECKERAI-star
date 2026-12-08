@@ -1,0 +1,72 @@
+{
+  "source_run_id": "48043067172",
+  "artifact_name": "fedsynth-resize-originals-20261208",
+  "artifact_id": 16159112994,
+  "artifact_bytes": 44195382,
+  "artifact_sha256": "2362a2f18a859aff4951837d376685d14aeffabb6f042d7fad0bc22a2e36594c",
+  "source_receipt_sha256": "77ae8f972c13ced3041a056ad8a7c94edb3288b6fa58155d27f8793f0d8843df",
+  "pins_observed_after_actual_download": true,
+  "not_external_reference_hashes": true,
+  "files": [
+    {
+      "path": "1BB152/ct.nii.gz",
+      "bytes": 13962840,
+      "sha256": "d6a405971a7f60966622ef345885141cd46267b85b464af9c8cc9f98d06a37ba",
+      "size_xyz": [
+        216,
+        225,
+        262
+      ]
+    },
+    {
+      "path": "1BB152/mask.nii.gz",
+      "bytes": 110710,
+      "sha256": "e8ab22f043dda84922422c342475c4787f1bb1b95812c54b30fcc1d72ea3cfcd",
+      "size_xyz": [
+        216,
+        225,
+        262
+      ]
+    },
+    {
+      "path": "1BB152/mr.nii.gz",
+      "bytes": 9972630,
+      "sha256": "212dfccda1b45a8f77068580f62dfed9fef2402ceddde2addcf6ec265818a010",
+      "size_xyz": [
+        216,
+        225,
+        262
+      ]
+    },
+    {
+      "path": "1BC022/ct.nii.gz",
+      "bytes": 10317089,
+      "sha256": "b9293cedde06615ee4892f0d47c20cc5c751e3026bf3deefedf8ff338628173c",
+      "size_xyz": [
+        277,
+        275,
+        219
+      ]
+    },
+    {
+      "path": "1BC022/mask.nii.gz",
+      "bytes": 146285,
+      "sha256": "1e11f161e641782a0c4854b2d4043c03dc31fda9d1b2c16ac76bf57594d19975",
+      "size_xyz": [
+        277,
+        275,
+        219
+      ]
+    },
+    {
+      "path": "1BC022/mr.nii.gz",
+      "bytes": 9676699,
+      "sha256": "13074ce1ad8bbea693986f373775017124d01159f3eea52016e2185b7032bf04",
+      "size_xyz": [
+        277,
+        275,
+        219
+      ]
+    }
+  ]
+}

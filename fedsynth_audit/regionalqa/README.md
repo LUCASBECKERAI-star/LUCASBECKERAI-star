@@ -20,10 +20,11 @@ python regional_qa.py --manifest cases.csv --out regional_outputs
 python train_regional_qa.py \
   --features regional_outputs/regional_features_targets.csv \
   --cases cases.csv \
+  --primary-manifest /path/to/protocol/primary_162_frozen.csv \
   --out loco_outputs
 ```
 
-The trainer uses the complete frozen case-ID/center list, verifies an exact one-to-one identity match and rejects missing/extra cases, duplicate IDs and center changes. Additional columns in `cases.csv`, such as paths, are not model inputs. The feature table itself has a strict whitelist. Output directories must not already exist.
+The trainer binds each real fitting run to the original 162-case manifest with SHA256 `f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437`. It requires exactly 54 cases in each center A/B/C and the exact original ID/center mapping, then verifies an exact one-to-one feature-table match. Matching an arbitrary shortened or substituted case list is insufficient. Missing/extra cases, duplicate IDs and center changes are rejected. Additional columns in `cases.csv`, such as paths, are not model inputs. The feature table itself has a strict whitelist. Output directories must not already exist. Software tests use a separate programmatic fixture-only entry point that refuses real case IDs and writes `COMPLETE_SOFTWARE_TEST_ONLY`; it is unavailable in the command-line interface.
 
 ## Evaluation labels and disjoint CT strata
 
