@@ -1,0 +1,11 @@
+{
+  "repository": "ciroraggio/SlicerModalityConverter",
+  "commit": "6dbc764e38ee71756b408cc9257ff6e26bfdc449",
+  "files_sha256": {
+    "FedSynthBrainBaseModel.py": "aa029ac00cf036319cf017e0641533bf0b9617661d64b94af8115ed0585da764",
+    "FedSynthBrainLiModel.py": "ffbfd7b8daf5307383a158f5858dca91993a1a9e053438b12e978b0efd94b5d3",
+    "customTransformsUtils.py": "a1a8bd4983f316285418033c62358b06859012bd7fe4968eb0063dfa2f546d6d",
+    "ModelBase.py": "aa77928cd2d908b429a4e44026a1ea52dd00bccd4e1c2784d71b593c05d33d95"
+  },
+  "ModelBase_source_url": "https://api.github.com/repos/ciroraggio/SlicerModalityConverter/contents/ModalityConverter/ModalityConverterLib/ModelBase.py?ref=6dbc764e38ee71756b408cc9257ff6e26bfdc449"
+}

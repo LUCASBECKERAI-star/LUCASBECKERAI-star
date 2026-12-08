@@ -1,0 +1,71 @@
+{
+  "checked_at_utc": "2026-12-08T10:30:25.762889+00:00",
+  "python_ast_parsed": true,
+  "checks": {
+    "prepare_runtime.py_help": true,
+    "launch_slicer.py_help": true,
+    "verify_job_inputs.py_help": true,
+    "actual_nine_inputs_verified": true,
+    "actual_checkpoint_verified": true,
+    "workflow_yaml_and_gates": true
+  },
+  "input_receipt": {
+    "status": "ALL_NINE_ORIGINAL_INPUTS_AND_RELEASED_MODEL_HASH_VERIFIED",
+    "inputs_source_run_id": "48038771192",
+    "model_source_run_id": "48037436019",
+    "restoration_receipt_sha256": "d08f2392efbd34802eab58c59fb23d825ca1e68cf2b8b0fa5435e99dc669f71c",
+    "files": [
+      {
+        "path": "1BA001/ct.nii.gz",
+        "bytes": 7360263,
+        "sha256": "ee3e37675aed9853ada2945f671e624e2666da4ab3216841d63e33c50b62a1c1"
+      },
+      {
+        "path": "1BA001/mask.nii.gz",
+        "bytes": 102644,
+        "sha256": "82bed780afcc06c6642a92c5c706aa66cc7f8f64c2139d4f63f02840bd979b6c"
+      },
+      {
+        "path": "1BA001/mr.nii.gz",
+        "bytes": 16966366,
+        "sha256": "b0c767a39f41270ca81a314ae8e17a398b6898183f127560b9d220b2e77f8359"
+      },
+      {
+        "path": "1BB002/ct.nii.gz",
+        "bytes": 10401542,
+        "sha256": "b61ebef66b969cc196cf96011ce3f000e4fa1adef78eb77b64f4eb74b1a59448"
+      },
+      {
+        "path": "1BB002/mask.nii.gz",
+        "bytes": 86726,
+        "sha256": "46398320e34ab11af4ad514de45c1942006ad64d12dac3d69b283f2cb310d823"
+      },
+      {
+        "path": "1BB002/mr.nii.gz",
+        "bytes": 7463638,
+        "sha256": "94fc9a723610b6585ced90939dd2020f6afe6ba1dd9cfb1078ac0230be0e61df"
+      },
+      {
+        "path": "1BC001/ct.nii.gz",
+        "bytes": 6745979,
+        "sha256": "5fea4f3afc180d2f588563a547270324231afe4e7b859cf95584a841844fd18b"
+      },
+      {
+        "path": "1BC001/mask.nii.gz",
+        "bytes": 101367,
+        "sha256": "941cb1925445c83a9432223fb754653919eb8ab6c32ed1be74e4f67dbd5b406d"
+      },
+      {
+        "path": "1BC001/mr.nii.gz",
+        "bytes": 6271471,
+        "sha256": "9f9fc7b01bd30537b1e7626a670c299dd610d470a1a78edf914c613b267c116e"
+      }
+    ],
+    "model_sha256": "52837d959b844bf83664d7e1e575d1a5f8cfbbec29bf1d52f3e59cc688d99fda",
+    "model_bytes": 101803812,
+    "inference_performed_by_this_check": false
+  },
+  "real_slicer_executed": false,
+  "remote_job_launched": false,
+  "clinical_parity_adjudicated": false
+}

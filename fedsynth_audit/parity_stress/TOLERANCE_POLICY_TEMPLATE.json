@@ -1,0 +1,66 @@
+{
+  "declared_at": null,
+  "rationale": "Fill before the final headless-versus-Slicer comparison, using repeatability and a scientific error budget; do not fit thresholds to observed disagreement.",
+  "stages": {
+    "mri_native": {
+      "atol": null,
+      "rtol": null
+    },
+    "mask_native": {
+      "atol": null,
+      "rtol": null
+    },
+    "mri_n4": {
+      "atol": null,
+      "rtol": null
+    },
+    "mri_crop": {
+      "atol": null,
+      "rtol": null
+    },
+    "mri_resize": {
+      "atol": null,
+      "rtol": null
+    },
+    "mri_pad": {
+      "atol": null,
+      "rtol": null
+    },
+    "mri_normalized": {
+      "atol": null,
+      "rtol": null
+    },
+    "mask_crop": {
+      "atol": null,
+      "rtol": null
+    },
+    "mask_resize": {
+      "atol": null,
+      "rtol": null
+    },
+    "mask_pad": {
+      "atol": null,
+      "rtol": null
+    },
+    "plane0": {
+      "atol": null,
+      "rtol": null
+    },
+    "plane1": {
+      "atol": null,
+      "rtol": null
+    },
+    "plane2": {
+      "atol": null,
+      "rtol": null
+    },
+    "median_fusion": {
+      "atol": null,
+      "rtol": null
+    },
+    "crossplane_range": {
+      "atol": null,
+      "rtol": null
+    }
+  }
+}
