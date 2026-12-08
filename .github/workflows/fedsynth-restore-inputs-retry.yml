@@ -1,0 +1,121 @@
+name: FedSynthCT recover three original inputs with bounded transient retries
+
+on:
+  push:
+    branches: [fedsynth-methods-audit-20261208]
+    paths:
+      - '.github/workflows/fedsynth-restore-inputs-retry.yml'
+      - 'fedsynth_audit/retry_fetch_wrapper.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fedsynth-inputs-retry-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  restore_inputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out isolated research branch
+        uses: actions/checkout@v4
+
+      - name: Verify unchanged original extractor and wrapper syntax
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p=Path('fedsynth_meta/extract_cases.mjs');data=p.read_bytes()
+          actual=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+          if actual != '249e716c0b0e967fd2a85c95fd1e763aa8b9ce58':
+              raise SystemExit('Original extractor differs from verified source')
+          print('Pinned extractor verified:',actual)
+          PY
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pinned ZIP range reader and check wrapper
+        run: |
+          npm install --no-save @gyng/remote-zip@1.0.1
+          node --check fedsynth_audit/retry_fetch_wrapper.mjs
+
+      - name: Fetch only the three known public pilot cases
+        id: extract
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p restore_retry/original_inputs restore_retry/diagnostics
+          set -o pipefail
+          node fedsynth_audit/retry_fetch_wrapper.mjs restore_retry/original_inputs 2>&1 | tee restore_retry/diagnostics/extraction.log
+
+      - name: Preserve complete or partial originals with explicit status and hashes
+        id: verify
+        if: always()
+        env:
+          EXTRACTION_OUTCOME: ${{ steps.extract.outcome }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,datetime
+          from pathlib import Path
+          root=Path('restore_retry/original_inputs');root.mkdir(parents=True,exist_ok=True)
+          expected={
+            '1BA001/mr.nii.gz':16966366,'1BA001/ct.nii.gz':7360263,'1BA001/mask.nii.gz':102644,
+            '1BB002/mr.nii.gz':7463638,'1BB002/ct.nii.gz':10401542,'1BB002/mask.nii.gz':86726,
+            '1BC001/mr.nii.gz':6271471,'1BC001/ct.nii.gz':6745979,'1BC001/mask.nii.gz':101367,
+          }
+          actual={p.relative_to(root).as_posix() for p in root.glob('*/*.nii.gz')}
+          files=[]
+          for name in sorted(actual):
+              p=root/name;data=p.read_bytes()
+              files.append({'path':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
+                  'expected_bytes':expected.get(name),'size_and_gzip_valid':name in expected and len(data)==expected[name] and data[:2]==b'\x1f\x8b'})
+          outcome=os.environ.get('EXTRACTION_OUTCOME','unknown')
+          complete=(outcome=='success' and actual==set(expected) and all(f['size_and_gzip_valid'] for f in files) and (root/'extraction_manifest.json').exists())
+          status='complete' if complete else 'incomplete'
+          record={'restoration_status':status,'extraction_outcome':outcome,
+            'missing_files':sorted(set(expected)-actual),'unexpected_files':sorted(actual-set(expected)),
+            'source_archive':'https://zenodo.org/records/7260705/files/Task1.zip?download=1',
+            'source_archive_expected_bytes':14471900926,'source_archive_full_checksum_recomputed':False,
+            'archive_member_crc_verified_before_each_file_write':True,
+            'source_extractor_git_blob':'249e716c0b0e967fd2a85c95fd1e763aa8b9ce58',
+            'retry_wrapper_sha256':hashlib.sha256(Path('fedsynth_audit/retry_fetch_wrapper.mjs').read_bytes()).hexdigest() if Path('fedsynth_audit/retry_fetch_wrapper.mjs').exists() else None,
+            'commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),
+            'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            'prior_failure':{'run_id':48037436019,'member':'Task1/brain/1BA001/ct.nii.gz','http_status':504},
+            'retry_policy':'At most four retries per transient public Zenodo GET; HTTP408,429,500,502,503,504 or ECONNRESET/ETIMEDOUT only. No auth, permanent or CRC retries.',
+            'model_downloaded_again':False,'wheels_downloaded_again':False,'inference_performed':False,'files':files}
+          (root/'restoration_status.json').write_text(json.dumps(record,indent=2)+'\n')
+          payloads=sorted(p for p in root.rglob('*') if p.is_file() and p.name!='SHA256SUMS.txt')
+          (root/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(root).as_posix()+'\n' for p in payloads))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('restoration_status='+status+'\n')
+          print(json.dumps({'restoration_status':status,'present_original_files':len(files),'missing':record['missing_files'],'extraction_outcome':outcome},indent=2))
+          PY
+
+      - name: Upload preserved originals even when restoration is incomplete
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth-pilot-originals-retry-20261208
+          path: restore_retry/original_inputs
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload extraction diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth-inputs-retry-diagnostics-20261208
+          path: restore_retry/diagnostics
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Require complete verified restoration
+        if: always() && steps.verify.outputs.restoration_status != 'complete'
+        run: exit 1
