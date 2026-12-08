@@ -1,0 +1,50 @@
+{
+  "protocol": "FROZEN_STRESS18_QA_TRANSFER_20261208_V1",
+  "specified_utc": "2026-12-08T11:49:14Z",
+  "status_at_specification": "Prepared before the future 18-case stress execution; three real pilot cases and their 30 stress arms were already known",
+  "repository": "LUCASBECKERAI-star/LUCASBECKERAI-star",
+  "run_id": 48052835411,
+  "source_commit": "0554b00d366e793efa07aa96951c7b15a0b60b01",
+  "primary_manifest_sha256": "f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437",
+  "stress_manifest_sha256": "ebdbdff57609741515d6d815475936e444d610932b2792341b4b2b5898dc6fcc",
+  "synthesis_model_sha256": "52837d959b844bf83664d7e1e575d1a5f8cfbbec29bf1d52f3e59cc688d99fda",
+  "trainer_sha256": "24deda923f9de6a7d4dbf12362733812288c0c0e274cc9fe2035abd9bdd2cd98",
+  "feature_extractor_sha256": "d105ee88600dd8c0d6cef50b179d6b5d1403d5f00483165de0fbf19cf7186d1d",
+  "stress_contrast_source_sha256": "fdb0192e6fee03e9626bace334c9798403fffa0959a403e1a84e52810d6d283f",
+  "stress_source_manifest_sha256": "33761a3f3a9dcc155408f79f9e3e2fe752bafa3b806930121d56874948c033c3",
+  "stress_release_gate_sha256": "5286e0691886fb031a773563f401f0dac4c39d866c7638d2193335847b94648f",
+  "artifacts": {
+    "primary": "fedsynth162-exact-cohort-aggregate",
+    "qa": "fedsynth162-fixed-regional-qa",
+    "stress": "fedsynthstress18-exact-cohort-aggregate"
+  },
+  "feature_groups": {
+    "constant_train_median": [],
+    "mean_range_alone": ["mean_range_hu"],
+    "global3": ["mean_range_hu", "p95_range_hu", "mean_mad_hu"],
+    "regional12": ["mean_range_hu", "p95_range_hu", "mean_mad_hu", "pred_bone_fraction", "pred_bone_mean_range_hu", "pred_bone_p95_range_hu", "pred_bone_mean_mad_hu", "pred_soft_mean_range_hu", "pred_low_mean_range_hu", "pred_interface_mean_range_hu", "pred_bone_missing", "pred_interface_missing"]
+  },
+  "target_order": ["bone_mae_hu", "full_mae_hu"],
+  "structural_nan_features": ["pred_bone_mean_range_hu", "pred_bone_p95_range_hu", "pred_bone_mean_mad_hu", "pred_soft_mean_range_hu", "pred_low_mean_range_hu", "pred_interface_mean_range_hu"],
+  "conditions": ["baseline", "background_zero", "noise_0.03", "noise_0.06", "blur_filter_only", "blur_filter_then_zero", "blur_filter_restore_background", "downup_filter_only", "downup_filter_then_zero", "downup_filter_restore_background"],
+  "n_contrasts": 19,
+  "expected_stress_cases": 18,
+  "primary_overlap_cases": 12,
+  "additional_sensitivity_cases": 6,
+  "expected_model_folds": 24,
+  "expected_stress_predictions": 1440,
+  "expected_prediction_contrasts": 2736,
+  "ridge_alpha": 1.0,
+  "prediction_clipping": "max(0, raw_prediction)",
+  "fit_versions": {"numpy": "2.3.5", "pandas": "2.2.3", "scipy": "1.17.0", "sklearn": "1.8.0"},
+  "parameter_replay_numerical_check": {
+    "absolute_tolerance_hu": 1e-8,
+    "relative_tolerance": 1e-10,
+    "scope": "Software serialization/arithmetic check against all stored original primary LOCO predictions. Not a clinical or inferential threshold; no automatic relaxation."
+  },
+  "summary_groups": ["primary_overlap_12", "additional_sensitivity_6", "all18_sensitivity"],
+  "new_model_fitting": false,
+  "new_feature_or_arm_selection": false,
+  "bootstrap_or_significance_tests": false,
+  "CT_usage": "Observed full and bone synthesis MAE targets only; never supplied to prediction, imputation, model choice, or clipping"
+}

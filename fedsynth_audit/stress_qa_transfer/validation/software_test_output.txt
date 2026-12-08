@@ -1,0 +1,12 @@
+test_complete_archive_hash_and_internal_coverage_are_required (__main__.FrozenTransferTests.test_complete_archive_hash_and_internal_coverage_are_required) ... ok
+test_every_case_arm_model_and_existing_contrast_is_retained (__main__.FrozenTransferTests.test_every_case_arm_model_and_existing_contrast_is_retained) ... ok
+test_missing_original_scaler_or_fold_is_rejected (__main__.FrozenTransferTests.test_missing_original_scaler_or_fold_is_rejected) ... ok
+test_model_with_heldout_center_in_training_is_rejected (__main__.FrozenTransferTests.test_model_with_heldout_center_in_training_is_rejected) ... ok
+test_reference_ct_targets_cannot_change_predictions (__main__.FrozenTransferTests.test_reference_ct_targets_cannot_change_predictions) ... ok
+test_serialized_parameters_match_original_predict_without_any_fit (__main__.FrozenTransferTests.test_serialized_parameters_match_original_predict_without_any_fit) ... ok
+test_wrong_provider_execution_is_rejected (__main__.FrozenTransferTests.test_wrong_provider_execution_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.886s
+
+OK

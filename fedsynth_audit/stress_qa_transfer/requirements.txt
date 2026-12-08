@@ -1,0 +1,4 @@
+numpy==2.3.5
+scipy==1.17.0
+# SciPy is imported by the unchanged shared stress module; no new inference.
+# Apply already exported scalar models only. No sklearn or fitting is required.
