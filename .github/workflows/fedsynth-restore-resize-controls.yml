@@ -1,0 +1,100 @@
+name: FedSynthCT recover two prespecified genuine resize controls
+
+on:
+  push:
+    branches: [fedsynth-methods-audit-20261208]
+    paths:
+      - '.github/workflows/fedsynth-restore-resize-controls.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fedsynth-resize-originals-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  restore_resize_controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out isolated research branch
+        uses: actions/checkout@v4
+
+      - name: Verify fixed source code and frozen primary cohort
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          expected={
+            'fedsynth_audit/full162/extract_explicit_cases.mjs':'90c112a5083828829aae2b223c7f173232f9e86f9cd7ac57ddf4bd4e764b1ee7',
+            'fedsynth_audit/full162/verify_restoration.py':'fc88717e129b13a5c6e869e92dc1321f59245e83618c51a1b008e9a270947866',
+            'fedsynth_audit/retry_fetch_wrapper.mjs':'f7955f73536eafe18fd9e397e99d87f264460d443c32a71ef742054abd8517b8',
+            'fedsynth_audit/protocol/primary_162_frozen.csv':'f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437',
+          }
+          for name,want in expected.items():
+              actual=hashlib.sha256(Path(name).read_bytes()).hexdigest()
+              if actual!=want: raise SystemExit('Source hash mismatch: '+name)
+              print(name,actual)
+          PY
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pinned ZIP range reader
+        run: |
+          npm install --no-save @gyng/remote-zip@1.0.1
+          node --check fedsynth_audit/full162/extract_explicit_cases.mjs
+          node --check fedsynth_audit/retry_fetch_wrapper.mjs
+
+      - name: Fetch exactly the two prespecified public resize controls
+        id: extract
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p restore_resize/original_inputs restore_resize/diagnostics
+          set -o pipefail
+          node fedsynth_audit/full162/extract_explicit_cases.mjs \
+            --out restore_resize/original_inputs \
+            --manifest fedsynth_audit/protocol/primary_162_frozen.csv \
+            --manifest-sha256 f62caa913a744e91fa4c5cb205c13054e56c5b18d3be1e1d4988eeb59ba7b437 \
+            --case-ids 1BB152,1BC022 \
+            2>&1 | tee restore_resize/diagnostics/extraction.log
+
+      - name: Verify lossless originals and record complete or incomplete status
+        id: verify
+        if: always()
+        continue-on-error: true
+        env:
+          EXTRACTION_OUTCOME: ${{ steps.extract.outcome }}
+        run: |
+          python3 fedsynth_audit/full162/verify_restoration.py \
+            --root restore_resize/original_inputs \
+            --case-ids 1BB152 1BC022 \
+            --extraction-outcome "$EXTRACTION_OUTCOME"
+
+      - name: Preserve complete or partial original MRI CT and mask files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth-resize-originals-20261208
+          path: restore_resize/original_inputs
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Preserve download diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedsynth-resize-restoration-diagnostics-20261208
+          path: restore_resize/diagnostics
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Require complete verified originals
+        if: always() && steps.verify.outputs.restoration_status != 'complete'
+        run: exit 1
